@@ -81,7 +81,7 @@ def run():
             pg.screenshot(path=os.path.join(OUT, "desktop-hero.png"), full_page=False)
             check("title", "실버가드" in pg.title(), pg.title())
             h1 = pg.locator("h1").inner_text()
-            check("히어로 헤드라인(존중 어체)", "돌봄에 집중하시고" in h1 and "대조해 드립니다" in h1, h1)
+            check("히어로 헤드라인(존중 어체)", "돌봄에 집중하시고" in h1 and "대조해 드리겠습니다" in h1, h1)
             check("히어로 부제", "급여제공기록지" in pg.inner_text(".lead"))
             check("점검 항목 표 3행", pg.locator(".tbl-problem tbody tr").count() == 3)
             check("기존 프로그램 비교 6행", pg.locator(".tbl-compare tbody tr").count() == 6)
@@ -100,6 +100,9 @@ def run():
             check("손실 대비 숫자 2개", len(proof_texts) == 2, proof_texts)
             check("평균 환수 1,887만 원", len(proof_texts) == 2 and "1,887" in proof_texts[0], proof_texts)
             check("월 29만 원 방어", len(proof_texts) == 2 and "29" in proof_texts[1], proof_texts)
+            month_fs = float(pg.eval_on_selector(".proof-v .pv-month", "el => parseFloat(getComputedStyle(el).fontSize)"))
+            num_fs = float(pg.eval_on_selector(".proof-us .proof-v", "el => parseFloat(getComputedStyle(el).fontSize)"))
+            check("월 표기가 숫자보다 작음", month_fs < num_fs * 0.7, "%s / %s" % (month_fs, num_fs))
             check("통계 4항목", pg.locator(".statband .stat").count() == 4, pg.locator(".statband .stat").count())
 
             # 가독성(글자 크기·행간)
