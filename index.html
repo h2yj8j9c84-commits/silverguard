@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실버가드(SilverGuard) — 장기요양기관 환수 방어 OS</title>
+<meta name="description" content="장기요양기관의 청구·기록·인력을 매달 대조해 현지조사 환수 위험을 미리 보여주는 환수 방어 레이어. 위험 자가진단과 기록 변환을 지금 체험해 보세요.">
+<meta name="theme-color" content="#0E4B45">
+<meta property="og:title" content="실버가드 — 환수는 기록에서 시작됩니다">
+<meta property="og:description" content="요양원·주간보호센터의 청구와 기록 사이 틈을 매달 점검하는 B2B SaaS (시제품 데모)">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l10 4v9c0 7-4.6 11.6-10 13-5.4-1.4-10-6-10-13V7z' fill='%230E4B45'/%3E%3Cpath d='M11 16l3.5 3.5L21 12' stroke='%23F7F5EF' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<a class="skip" href="#diagnose">본문 바로가기</a>
+
+<header class="site-head" id="top">
+  <div class="wrap head-in">
+    <a class="brand" href="#top" aria-label="실버가드 홈">
+      <svg viewBox="0 0 32 32" aria-hidden="true" class="brand-mark"><path d="M16 3l10 4v9c0 7-4.6 11.6-10 13-5.4-1.4-10-6-10-13V7z" fill="currentColor"/><path d="M11 16l3.5 3.5L21 12" stroke="#F7F5EF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-txt"><strong>실버가드</strong><em>SilverGuard</em></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#problem">문제</a>
+      <a href="#how">작동 방식</a>
+      <a href="#diagnose">위험 진단</a>
+      <a href="#demo">기록 변환</a>
+      <a href="#pricing">요금</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-brand btn-sm head-cta" href="#diagnose">무료 진단</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span> 장기요양기관 전용 · 시제품 데모</p>
+        <h1>환수는<br><span class="hl">기록의 틈</span>에서 시작됩니다</h1>
+        <p class="lede">
+          청구는 나갔는데, 그날의 기록은 없습니다.<br>
+          실버가드는 <strong>청구·기록·인력</strong> 세 장부를 매달 맞춰 보고,
+          현지조사에서 문제가 될 문장과 빠진 증빙을 먼저 찾아냅니다.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-brand" href="#diagnose">우리 기관 위험 진단하기 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#demo">기록 변환 체험</a>
+        </div>
+        <p class="hero-note">가입 없이 2분 · 진단 결과는 브라우저에서만 계산됩니다</p>
+      </div>
+
+      <div class="hero-card" aria-hidden="true">
+        <div class="hc-head">
+          <span class="hc-chip">2026년 11월 점검</span>
+          <span class="hc-risk">위험 72</span>
+        </div>
+        <div class="hc-row hc-bad"><span class="hc-bar"></span><div><b>인력배치 가산 — 근무시간 불일치</b><small>근무표 168시간 · 기록 152시간 (3건)</small></div></div>
+        <div class="hc-row hc-warn"><span class="hc-bar"></span><div><b>급여제공기록 누락</b><small>청구 22일 · 기록 19일 (3일 공백)</small></div></div>
+        <div class="hc-row hc-warn"><span class="hc-bar"></span><div><b>상태변화기록 표현</b><small>"컨디션 안 좋음" — 관찰 사실 아님</small></div></div>
+        <div class="hc-foot"><span>예상 노출 1,800만 ~ 4,200만 원</span><span class="hc-more">3건 더</span></div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="statband">
+        <div class="stat"><b>3만 193곳</b><span>전국 장기요양기관<br>(2026년 3분기)</span></div>
+        <div class="stat"><b>17.7조 원</b><span>2025년 장기요양 급여비<br>(전년 +9.3%)</span></div>
+        <div class="stat"><b>1,288곳</b><span>2025년 현지조사 기관<br>(전국)</span></div>
+        <div class="stat"><b>82.4%</b><span>경기 현지조사 적발률<br>(296곳 중 244곳)</span></div>
+      </div>
+      <p class="source-note">출처: 국민건강보험공단 경영공시·2025 통계연보, 공단·경기도청 자료(2026-10-13). 세부 출처는 기획서 13장.</p>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="section" id="problem">
+    <div class="wrap">
+      <p class="sec-label">01 · 문제</p>
+      <h2 class="sec-title">조사관이 보는 것은<br>“서비스를 했는가”가 아니라 <em>“증명할 수 있는가”</em>입니다</h2>
+      <p class="sec-lede">현장의 기록은 대개 손글씨 메모, 카톡 사진, 기억으로 남습니다. 그 기록이 청구서와 어긋나는 순간, 이미 받은 급여비는 전액 환수 대상이 됩니다.</p>
+
+      <div class="cards-3">
+        <article class="card">
+          <span class="card-no">01</span>
+          <h3>누락</h3>
+          <p>바빠서 못 쓴 날이 생깁니다. 그런데 청구는 이미 나갔습니다. 청구 22일 · 기록 19일, 이 3일이 지적사유가 됩니다.</p>
+        </article>
+        <article class="card">
+          <span class="card-no">02</span>
+          <h3>모순</h3>
+          <p>근무표에는 A 요양보호사 168시간, 기록지에는 152시간. 인력추가배치 가산을 받은 달에 이 차이가 발견되면 수천만 원이 환수됩니다.</p>
+        </article>
+        <article class="card">
+          <span class="card-no">03</span>
+          <h3>비정형</h3>
+          <p>“오늘 컨디션 안 좋아 보이심”은 기록이 아닙니다. 조사에서 증빙이 되려면 관찰–수행–반응–특이사항의 구조가 필요합니다.</p>
+        </article>
+      </div>
+
+      <div class="callout">
+        <div class="callout-mark" aria-hidden="true">“</div>
+        <p>법원은 부당이득 환수를 <strong>재량이 아닌 의무</strong>로 봅니다. 사정을 봐서 깎아 주는 절차가 없다는 뜻입니다. <span class="cite">대법원 2024두55723(2026. 3. 12.) 취지</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="section section-alt" id="how">
+    <div class="wrap">
+      <p class="sec-label">02 · 작동 방식</p>
+      <h2 class="sec-title">ERP를 바꾸지 마세요.<br>그 위에 <em>감사 레이어</em>를 얹습니다</h2>
+      <p class="sec-lede">이미 쓰시는 청구 프로그램과 공단 전산은 그대로 두십니다. 실버가드는 그 자료를 읽어 “이번 달 청구가 조사에서 살아남는가”만 판정합니다.</p>
+
+      <ol class="layers">
+        <li class="layer">
+          <span class="layer-no">3</span>
+          <div>
+            <h3>방어 <small>케이스</small></h3>
+            <p>지적통보를 받았을 때, 지적사유별로 필요한 증빙을 자동으로 모으고 의견서 초안을 만듭니다. 제출은 기관과 전문가가 합니다.</p>
+          </div>
+        </li>
+        <li class="layer">
+          <span class="layer-no">2</span>
+          <div>
+            <h3>감사 <small>렌즈</small></h3>
+            <p>청구명세서 · 근무표 · 급여제공기록을 3중 대조합니다. 인력배치 가산, 제공일수, 야간·휴일 가산, 인지활동형 방문 누락을 규칙으로 검사합니다.</p>
+          </div>
+        </li>
+        <li class="layer">
+          <span class="layer-no">1</span>
+          <div>
+            <h3>입력 <small>노트</small></h3>
+            <p>요양보호사의 30초 메모를 표준 기록과 보호자 알림장으로 바꿉니다. 기록을 쓰는 시간을 줄이는 것이 도입의 첫 이유가 됩니다.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="principle">
+        <strong>제품 원칙</strong>
+        <p>기록에 없는 서비스는 청구하지 않습니다. 실버가드는 감추는 도구가 아니라, <em>맞추는</em> 도구입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIAGNOSE -->
+  <section class="section" id="diagnose">
+    <div class="wrap">
+      <p class="sec-label">03 · 무료 진단</p>
+      <h2 class="sec-title">현지조사·환수 위험 <em>자가진단</em></h2>
+      <p class="sec-lede">9개 항목만 선택하시면 됩니다. 기관 유형·인력배치·기록 습관을 바탕으로 위험 점수와 취약 항목, 예상 노출액을 계산합니다.</p>
+
+      <div class="diag-layout">
+        <form id="diag-form" class="diag-form" novalidate>
+          <noscript><p class="warnbox">진단은 브라우저 스크립트로 계산됩니다. 스크립트를 켜 주세요.</p></noscript>
+
+          <fieldset class="q"><legend><span class="qno">1</span> 기관 유형</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="q1" value="nh" checked><span>요양원 (노인요양시설)</span></label>
+              <label class="opt"><input type="radio" name="q1" value="gh"><span>공동생활가정</span></label>
+              <label class="opt"><input type="radio" name="q1" value="dc"><span>주간보호 (주야간보호)</span></label>
+              <label class="opt"><input type="radio" name="q1" value="hv"><span>방문요양</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="q"><legend><span class="qno">2</span> 규모 (정원 또는 월 평균 이용자 수)</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="q2" value="s"><span>10명 미만</span></label>
+              <label class="opt"><input type="radio" name="q2" value="m" checked><span>10~29명</span></label>
+              <label class="opt"><input type="radio" name="q2" value="l"><span>30~79명</span></label>
+              <label class="opt"><input type="radio" name="q2" value="xl"><span>80명 이상</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="q"><legend><span class="qno">3</span> 요양보호사 1인당 수급자 수</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="q3" value="a"><span>2.0명 이하</span></label>
+              <label class="opt"><input type="radio" name="q3" value="b" checked><span>2.1~2.5명</span></label>
+              <label class="opt"><input type="radio" name="q3" value="c"><span>2.6~3.0명</span></label>
+              <label class="opt"><input type="radio" name="q3" value="d"><span>3.1명 이상</span></label>
+              <label class="opt"><input type="radio" name="q3" value="x"><span>모름</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="q"><legend><span class="qno">4</span> 기록 작성을 맡는 사람</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="q4" value="a" checked><span>전담 사회복지사·간호사</span></label>
+              <label class="opt"><input type="radio" name="q4" value="b"><span>시설장이 겸임</span></label>
+              <label class="opt"><input type="radio" name="q4" value="c"><span>요양보호사가 직접</span></label>
+              <label class="opt"><input type="radio" name="q4" value="d"><span>담당자가 자주 바뀜</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="q"><legend><span class="qno">5</span> 상태변화기록을 쓰는 시점</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="q5" value="a" checked><span>당일 바로</span></label>
+              <label class="opt"><input type="radio" name="q5" value="b"><span>주 1회 몰아서</span></label>
+              <label class="opt"><input type="radio" name="q5" value="c"><span>월말에 몰아서</span></label>
+              <label class="opt"><input type="radio" name="q5" value="d"><span>누락이 잦음</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="q"><legend><span class="qno">6</span> 급여제공기록 누락 빈도</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="q6" value="a" checked><span>거의 없음</span></label>
+              <label class="opt"><input type="radio" name="q6" value="b"><span>월 1~5건</span></label>
+              <label class="opt"><input type="radio" name="q6" value="c"><span>주 1~5건</span></label>
+              <label class="opt"><input type="radio" name="q6" value="d"><span>확인할 방법이 없음</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="q"><legend><span class="qno">7</span> 인력배치 가산 청구와 근무표 관리</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="q7" value="a"><span>가산 청구 안 함</span></label>
+              <label class="opt"><input type="radio" name="q7" value="b" checked><span>청구 · 근무표 수기 관리</span></label>
+              <label class="opt"><input type="radio" name="q7" value="c"><span>청구 · 자동 관리</span></label>
+              <label class="opt"><input type="radio" name="q7" value="d"><span>청구 여부를 모름</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="q"><legend><span class="qno">8</span> 최근 3년 현지조사 이력</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="q8" value="a" checked><span>없음</span></label>
+              <label class="opt"><input type="radio" name="q8" value="b"><span>조사받았으나 지적 없음</span></label>
+              <label class="opt"><input type="radio" name="q8" value="c"><span>지적·시정 지시</span></label>
+              <label class="opt"><input type="radio" name="q8" value="d"><span>환수 처분</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="q"><legend><span class="qno">9</span> 프로그램·상담 일지 작성</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="q9" value="a" checked><span>정기적으로 작성</span></label>
+              <label class="opt"><input type="radio" name="q9" value="b"><span>가끔 작성</span></label>
+              <label class="opt"><input type="radio" name="q9" value="c"><span>거의 없음</span></label>
+              <label class="opt"><input type="radio" name="q9" value="d"><span>담당자가 없음</span></label>
+            </div>
+          </fieldset>
+
+          <div class="form-foot">
+            <button type="submit" class="btn btn-brand btn-wide">진단 결과 보기</button>
+            <p>입력하신 내용은 서버로 전송되지 않습니다. 화면을 닫으면 사라집니다.</p>
+          </div>
+        </form>
+
+        <aside class="diag-panel" id="diag-panel" aria-live="polite">
+          <div class="panel-empty" id="panel-empty">
+            <div class="pe-ring" aria-hidden="true"></div>
+            <h3>진단 결과가 여기에 표시됩니다</h3>
+            <p>왼쪽 항목을 선택하고 <b>진단 결과 보기</b>를 눌러 주세요.</p>
+          </div>
+
+          <div class="panel-result" id="panel-result" hidden>
+            <div class="score-top">
+              <div class="score-num"><span id="score-value">0</span><small>/100</small></div>
+              <div class="score-meta">
+                <span class="level" id="score-level">—</span>
+                <p id="score-desc"></p>
+              </div>
+            </div>
+            <div class="gauge"><div class="gauge-fill" id="gauge-fill"></div><span class="gauge-tick" style="left:35%"></span><span class="gauge-tick" style="left:55%"></span><span class="gauge-tick" style="left:73%"></span></div>
+            <div class="gauge-legend"><span>안정</span><span>주의</span><span>경계</span><span>위험</span></div>
+
+            <h4 class="p-h">취약 항목 <span>Top 3</span></h4>
+            <ul class="risks" id="risk-list"></ul>
+
+            <div class="exposure">
+              <span class="exp-label">예상 환수 노출액</span>
+              <b id="exposure-value">—</b>
+              <small>기관 유형별 최근 적발액과 위험 점수로 계산한 추정 범위입니다. 실제 처분액과 다를 수 있습니다.</small>
+            </div>
+
+            <h4 class="p-h">90일 개선 순서</h4>
+            <ol class="plan" id="plan-list"></ol>
+
+            <div class="panel-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="print-btn">인쇄 · PDF 저장</button>
+              <a class="btn btn-brand btn-sm" href="#demo">기록 변환도 체험</a>
+            </div>
+            <p class="panel-note">본 진단은 참고용 자가점검입니다. 공단의 조사 결과나 법적 판단을 예측하지 않습니다.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="section section-alt" id="demo">
+    <div class="wrap">
+      <p class="sec-label">04 · 체험 데모</p>
+      <h2 class="sec-title">메모 한 줄이 <em>조사에 견디는 기록</em>이 됩니다</h2>
+      <p class="sec-lede">요양보호사가 남긴 짧은 메모를 붙여 넣어 보세요. 공단 서식의 ‘변화상태·특이사항’ 구성에 맞춘 기록과, 보호자께 보낼 알림장을 동시에 만들어 드립니다.</p>
+
+      <div class="demo-layout">
+        <div class="demo-input">
+          <label class="field-label" for="memo">현장 메모</label>
+          <div class="chips" id="memo-presets" role="group" aria-label="예시 메모 불러오기">
+            <button type="button" class="chip" data-memo="오전에 죽 반 공기 드시고 점심은 거의 안 드심. 오후에 기운 없어 보여서 누워 계심. 기저귀 갈아드렸고 소변량이 평소보다 적음. 혈압약은 점심 후 챙겨드림. 잠깐 어지럽다고 하심.">식사·어지럼</button>
+            <button type="button" class="chip" data-memo="산책 다녀오실 때 발이 잘 안 떨어져서 부축 많이 함. 넘어질 뻔해서 놀라셨다고 함. 집에 오셔서 다리 주무르고 올려 쉬게 함. 점심은 잘 드심.">낙상 위험</button>
+            <button type="button" class="chip" data-memo="오늘 기분 많이 가라앉아 계셔서 말씀 거의 안 하심. 손 잡고 30분 얘기 나눔. 저녁에 웃으시면서 드시고 싶다고 하심. 치매약 저녁에 복용함.">기분 저하</button>
+            <button type="button" class="chip" data-memo="등 아래쪽이 빨갛게 되어 있어서 체위 자주 바꿔드리고 파우더 발라드림. 통증 있다고 하셔서 자세 편한 쪽으로 도와드림. 저녁 식사 반 그릇 드심.">피부·통증</button>
+            <button type="button" class="chip" data-memo="요양병원 정기 진료 동행함. 혈압 150/90 나옴. 약 처방 바뀌어서 귀가 후 투약함. 이동 시 휠체어 사용했고 컨디션 괜찮으셨음.">병원 동행</button>
+            <button type="button" class="chip" data-memo="토요일이라 오전에 체조 프로그램 진행함. 20분 정도 참여하시고 중간에 쉬심. 배변은 정상. 저녁에 불면증 있고 자주 뒤척이심.">프로그램·수면</button>
+          </div>
+          <textarea id="memo" rows="7" placeholder="예) 오전에 죽 반 공기 드시고 점심은 거의 안 드심. 오후에 기운 없어 보여서 누워 계심."></textarea>
+          <div class="demo-opts">
+            <label>호칭
+              <select id="honorific">
+                <option value="어머님">어머님</option>
+                <option value="아버님">아버님</option>
+                <option value="어르신">어르신</option>
+              </select>
+            </label>
+            <span class="char-count"><b id="memo-len">0</b>자</span>
+          </div>
+          <button type="button" class="btn btn-brand btn-wide" id="generate-btn">기록 만들기</button>
+          <p class="demo-note">데모는 미리 정의된 규칙으로 문장을 조립합니다. 실제 서비스에서는 기관 양식과 수급자 이력을 반영합니다.</p>
+        </div>
+
+        <div class="demo-output">
+          <div class="out-head">
+            <div class="tabs" role="tablist">
+              <button type="button" class="tab is-on" role="tab" aria-selected="true" data-panel="panel-record">상태변화기록</button>
+              <button type="button" class="tab" role="tab" aria-selected="false" data-panel="panel-family">보호자 알림장</button>
+            </div>
+            <button type="button" class="copy-btn" id="copy-btn">복사</button>
+          </div>
+
+          <div class="out-body">
+            <div id="panel-record" class="out-panel is-on" role="tabpanel">
+              <div class="doc-meta">
+                <span>급여제공기록 · 변화상태/특이사항</span>
+                <span id="today-meta">—</span>
+              </div>
+              <div class="doc" id="record-doc">
+                <p class="doc-empty">메모를 입력하고 <b>기록 만들기</b>를 누르면 여기에 표준 기록이 생성됩니다.</p>
+              </div>
+            </div>
+            <div id="panel-family" class="out-panel" role="tabpanel">
+              <div class="doc-meta"><span>보호자 알림장</span><span>문자·앱 발송용</span></div>
+              <div class="doc doc-family" id="family-doc">
+                <p class="doc-empty">보호자께 보낼 다정한 안내문이 여기에 생성됩니다.</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="out-foot">노인장기요양보험법 시행규칙 별지 제12호서식의 변화상태·특이사항 항목 구성을 참고했습니다. 최종 기록은 기관 양식과 담당자 확인을 거쳐야 합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <p class="sec-label">05 · 요금</p>
+      <h2 class="sec-title">환수 한 건이면 <em>5년치 요금</em>이 남습니다</h2>
+      <p class="sec-lede">경기 지역 현지조사 적발 1곳당 평균 환수액은 약 1,887만 원입니다. 스탠다드 요금은 연 348만 원입니다.</p>
+
+      <div class="price-grid">
+        <article class="price">
+          <h3>스탠다드</h3>
+          <p class="price-for">단일 기관 · 요양원 30~80정원, 주간보호 20~40명</p>
+          <div class="price-num"><b>29</b><span>만 원 / 월</span></div>
+          <ul>
+            <li>기록 변환(노트) 무제한</li>
+            <li>청구·기록·인력 3중 대조 월 1회</li>
+            <li>현지조사 위험 스코어</li>
+            <li>고시·지침 변경 요약</li>
+            <li>이메일 지원</li>
+          </ul>
+          <a class="btn btn-ghost btn-wide" href="#diagnose">무료 진단 먼저</a>
+        </article>
+
+        <article class="price price-pro">
+          <span class="price-tag">멀티지점 · 방문요양 병행</span>
+          <h3>프로</h3>
+          <p class="price-for">여러 지점 · 100정원 이상 · 법인</p>
+          <div class="price-num"><b>49</b><span>만 원 / 월</span></div>
+          <ul>
+            <li>스탠다드 전체 포함</li>
+            <li>3중 대조 주 1회</li>
+            <li>지적사유별 증빙 패키지(케이스)</li>
+            <li>전담 온보딩 · 유선 지원</li>
+            <li>지점별 통합 리포트</li>
+          </ul>
+          <a class="btn btn-brand btn-wide" href="#diagnose">무료 진단 먼저</a>
+        </article>
+
+        <article class="price price-pilot">
+          <h3>4주 파일럿</h3>
+          <div class="price-num"><b>0</b><span>원</span></div>
+          <p>기록 1개월분으로 실제 점검 1회 + 기록 변환 30건. 유료 전환 시 첫 달 50%.</p>
+          <p class="pilot-limit">대상: 수도권 기관, 월 4곳 한정</p>
+        </article>
+      </div>
+      <p class="vat">모든 금액은 부가가치세 별도입니다. 연간 결제 시 2개월분을 할인합니다.</p>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section class="section section-dark">
+    <div class="wrap">
+      <p class="sec-label light">06 · 데이터와 책임</p>
+      <h2 class="sec-title light">환자를 아는 서비스는,<br>환자를 지키는 방식으로 만들어야 합니다</h2>
+      <div class="trust-grid">
+        <div class="trust"><h3>민감정보 최소 수집</h3><p>수급자의 건강정보는 민감정보입니다. 계약 없이는 받지 않고, 목적 달성 후 90일 내 파기합니다.</p></div>
+        <div class="trust"><h3>국내 처리</h3><p>데이터는 국내 리전에서만 처리하며 해외로 이전하지 않습니다.</p></div>
+        <div class="trust"><h3>원본은 고객에게</h3><p>실버가드는 기록의 원장이 되지 않습니다. 원본은 기관과 공단 전산에 그대로 남습니다.</p></div>
+        <div class="trust"><h3>판단의 한계 표시</h3><p>모든 지적에 근거 조항을 붙이고, 최종 판단은 기관과 전문가에게 남깁니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="wrap narrow">
+      <p class="sec-label">07 · 자주 묻는 질문</p>
+      <h2 class="sec-title">원장님이 가장 먼저 물으시는 것</h2>
+
+      <details class="faq" open>
+        <summary>공단 ‘급여제공관리 전산’이 무료인데, 왜 유료 서비스가 필요한가요?</summary>
+        <div class="faq-body"><p>공단 전산은 기록을 <b>입력하고 보관하는</b> 도구입니다. 실버가드는 입력된 기록과 청구명세·근무표가 <b>서로 맞는지</b>를 검사합니다. 기록을 만드는 일은 무료가 됐지만, 그 기록이 환수 사유가 되는지 봐 주는 일은 아직 아무도 무료로 하지 않습니다.</p></div>
+      </details>
+      <details class="faq">
+        <summary>지금 쓰는 청구 프로그램을 바꿔야 하나요?</summary>
+        <div class="faq-body"><p>아니요. 케어포·이지케어·엔젤시스템 등 기존 프로그램을 그대로 쓰시고, 매달 청구명세서와 근무표 파일만 올려 주시면 됩니다. 프로그램을 바꾸는 도입은 실패 확률이 높아 권하지 않습니다.</p></div>
+      </details>
+      <details class="faq">
+        <summary>환수를 막아 준다고 보장하나요?</summary>
+        <div class="faq-body"><p>보장하지 않습니다. 실버가드는 <b>위험을 미리 보여 드리는 진단 도구</b>입니다. 다만 위험 항목을 미리 알고 고친 기관과, 모른 채 조사를 맞는 기관의 결과는 다를 수밖에 없습니다. 계약서에도 같은 문구를 씁니다.</p></div>
+      </details>
+      <details class="faq">
+        <summary>기록을 대신 써 주면, 사실과 다른 기록이 생기지 않나요?</summary>
+        <div class="faq-body"><p>메모에 없는 내용은 만들지 않습니다. 확인되지 않은 추정은 “확인 필요”로 표시하고, 원문 메모를 함께 보관합니다. 서명 전 담당자 확인이 필수입니다.</p></div>
+      </details>
+      <details class="faq">
+        <summary>어떤 기관이 먼저 쓰면 효과가 큰가요?</summary>
+        <div class="faq-body"><p>① 인력추가배치 가산을 청구하는 기관 ② 기록 담당자가 시설장 한 명뿐인 기관 ③ 최근 3년 안에 지적을 받은 기관입니다. 이 세 조건 중 두 개 이상이면 첫 달에 대부분의 위험이 드러납니다.</p></div>
+      </details>
+      <details class="faq">
+        <summary>지금 바로 가입할 수 있나요?</summary>
+        <div class="faq-body"><p>현재는 <b>시제품 데모</b> 단계입니다. 진단과 기록 변환은 바로 체험하실 수 있고, 실제 도입은 4주 파일럿으로 시작합니다. 안내 메일로 회신해 주시면 기관 상황에 맞춰 순서를 안내드립니다.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="wrap cta-in">
+      <div>
+        <h2>우리 기관은 몇 점일까요?</h2>
+        <p>2분이면 취약 항목 3개와 예상 노출액을 확인하실 수 있습니다.</p>
+      </div>
+      <a class="btn btn-light" href="#diagnose">무료 진단 시작하기</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l10 4v9c0 7-4.6 11.6-10 13-5.4-1.4-10-6-10-13V7z" fill="currentColor"/><path d="M11 16l3.5 3.5L21 12" stroke="#F7F5EF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><strong>실버가드 SilverGuard</strong><p>장기요양기관 환수 방어 & 기록 자동화</p></div>
+    </div>
+    <p class="foot-note">
+      본 페이지는 사업 검증용 시제품 데모입니다. 실제 기관 데이터를 사용하지 않았으며, 진단 결과와 생성 문장은 참고용입니다.
+      의료·법률 자문이 아니며, 최종 기록과 청구는 기관의 확인과 책임 아래 이루어져야 합니다.
+    </p>
+    <p class="foot-copy">© 2026 SilverGuard. Prototype.</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
