@@ -2,8 +2,9 @@
 """실버가드 웹 MVP 브라우저 실측 검증.
 
 - 정적 서버를 띄우고 Playwright(Chromium)로 데스크톱 1280x900 / 모바일 390x844를 연다.
-- 자가진단(위험 높은 조합 / 낮은 조합), 인쇄 리포트 값, 기록 변환, 탭, 복사까지 실제로 조작한다.
-- 콘솔 에러 0건, 가로 넘침 없음, 필수 문구·구성 노출을 확인하고 스크린샷을 남긴다.
+- 새 카피(격식·존중 어체)와 새 구성(핵심 숫자 대비, 요금 카드, 마지막 전환)을 확인한다.
+- 자가진단(위험 높은 조합 / 낮은 조합), 인쇄 리포트, 기록 변환, 탭, 복사까지 실제로 조작한다.
+- 콘솔 에러 0건, 가로 넘침 없음, 본문 가독성(글자 크기)까지 확인하고 스크린샷을 남긴다.
 
 실행: python3 business/silverguard/mvp/verify.py
 """
@@ -49,6 +50,13 @@ def choose(pg, name, val):
         pg.locator("label.opt:has(%s) span" % sel).first.click()
 
 
+def center_click(pg, sel):
+    """고정 하단 전환 바에 가리지 않도록 요소를 화면 가운데로 올린 뒤 클릭한다."""
+    pg.eval_on_selector(sel, "el => el.scrollIntoView({block:'center'})")
+    pg.wait_for_timeout(120)
+    pg.click(sel)
+
+
 def run():
     from playwright.sync_api import sync_playwright
 
@@ -68,14 +76,39 @@ def run():
 
             resp = pg.goto(base, wait_until="networkidle")
             check("HTTP 200", resp and resp.status == 200, getattr(resp, "status", None))
+            # 전체 페이지 스크린샷은 렌더러 부담이 커서 처음에 한 번만 남긴다.
+            pg.screenshot(path=os.path.join(OUT, "desktop-full.png"), full_page=True)
+            pg.screenshot(path=os.path.join(OUT, "desktop-hero.png"), full_page=False)
             check("title", "실버가드" in pg.title(), pg.title())
-            check("히어로 헤드라인", "청구는 나갔는데" in pg.locator("h1").inner_text(), pg.locator("h1").inner_text())
+            h1 = pg.locator("h1").inner_text()
+            check("히어로 헤드라인(존중 어체)", "돌봄에 집중하시고" in h1 and "대조해 드립니다" in h1, h1)
+            check("히어로 부제", "급여제공기록지" in pg.inner_text(".lead"))
             check("점검 항목 표 3행", pg.locator(".tbl-problem tbody tr").count() == 3)
             check("기존 프로그램 비교 6행", pg.locator(".tbl-compare tbody tr").count() == 6)
-            check("첫 화면 기존 프로그램 안내", "그대로 쓰십니다" in pg.inner_text(".hero-compat"))
+            check("첫 화면 기존 프로그램 안내", "그대로 두시면 됩니다" in pg.inner_text(".hero-compat"))
             check("하지 않는 일 3항", pg.locator(".notdo-list li").count() == 3)
-            check("요금 3개 플랜", pg.locator(".tbl-price thead th").count() == 4)
+            check("진단 대상 기관 3항", pg.locator(".targets li").count() == 3)
+            check("요금 카드 3개", pg.locator(".plans .pcard").count() == 3, pg.locator(".plans .pcard").count())
+            check("추천 요금 강조", pg.locator(".pcard-pick .pcard-badge").count() == 1)
+            check("표준 요금 29만 원", "29만 원" in pg.inner_text(".pcard-pick .pcard-price"))
+            check("무료 파일럿 0원", "0원" in pg.inner_text(".pcard-free .pcard-price"))
             check("FAQ 6문항", pg.locator("details.faq").count() == 6)
+            check("마지막 전환 버튼 2개", pg.locator(".cta-act .btn").count() == 2)
+
+            # 핵심 숫자 대비
+            proof_texts = pg.locator(".proof-v").all_inner_texts()
+            check("손실 대비 숫자 2개", len(proof_texts) == 2, proof_texts)
+            check("평균 환수 1,887만 원", len(proof_texts) == 2 and "1,887" in proof_texts[0], proof_texts)
+            check("월 29만 원 방어", len(proof_texts) == 2 and "29" in proof_texts[1], proof_texts)
+            check("통계 4항목", pg.locator(".statband .stat").count() == 4, pg.locator(".statband .stat").count())
+
+            # 가독성(글자 크기·행간)
+            body_fs = float(pg.eval_on_selector("body", "el => parseFloat(getComputedStyle(el).fontSize)"))
+            check("본문 글자 16px 이상", body_fs >= 16, body_fs)
+            title_fs = float(pg.eval_on_selector(".sec-title", "el => parseFloat(getComputedStyle(el).fontSize)"))
+            check("섹션 제목 23px 이상", title_fs >= 23, title_fs)
+            lead_lh = pg.eval_on_selector(".sec-lede", "el => getComputedStyle(el).lineHeight")
+            check("본문 행간 넉넉함", lead_lh not in ("normal",), lead_lh)
 
             # ----- 위험 높은 조합 -----
             pg.fill("#inst-name", "안양 ○○요양원")
@@ -91,9 +124,18 @@ def run():
             check("취약 항목 3개", pg.locator("#risk-list .risk").count() == 3, pg.locator("#risk-list .risk").count())
             check("노출액 표시", "원" in pg.inner_text("#exposure-value"), pg.inner_text("#exposure-value"))
             check("개선 순서 3단계", pg.locator("#plan-list li").count() == 3)
+            check("조언 문장 정중체", "바랍니다" in pg.inner_text("#risk-list"))
             check("기관명 리포트 반영", "안양 ○○요양원" in pg.inner_text("#re-inst"), pg.inner_text("#re-inst"))
             check("인쇄용 기관명 반영", pg.inner_text("#ph-name") == "안양 ○○요양원", pg.inner_text("#ph-name"))
             pg.screenshot(path=os.path.join(OUT, "desktop-diagnose.png"), full_page=False)
+
+            # ----- 인쇄 모드(진단 결과 1장) -----
+            pg.emulate_media(media="print")
+            pg.wait_for_timeout(200)
+            check("인쇄용 머리글 노출", pg.locator(".print-head").is_visible())
+            check("인쇄 시 본문 섹션 숨김", not pg.locator(".hero").is_visible())
+            pg.screenshot(path=os.path.join(OUT, "desktop-print.png"), full_page=False)
+            pg.emulate_media(media="screen")
 
             # ----- 낮은 조합 -----
             for name, val in [("q1", "nh"), ("q2", "m"), ("q3", "a"), ("q4", "a"),
@@ -114,18 +156,19 @@ def run():
             pg.click("#memo-presets .preset")
             pg.wait_for_timeout(150)
             pg.click("#generate-btn")
-            pg.wait_for_timeout(150)
+            pg.wait_for_timeout(300)
             rec = pg.inner_text("#panel-record")
             check("관찰 사항 생성", "관찰 사항" in rec)
             check("수행 사항 생성", "수행 사항" in rec)
             check("향후 계획 생성", "특이사항 및 향후 계획" in rec)
             check("원문 병기", "현장 메모 원문" in rec)
-            check("빈 상태 아님", "메모를 입력하고" not in rec)
+            check("빈 상태 아님", "메모를 적으신 뒤" not in rec)
             check("인식 항목 표시", pg.locator("#recognized .rec").count() >= 3, pg.locator("#recognized .rec").count())
             pg.click('.tab[data-panel="panel-family"]')
             fam = pg.inner_text("#panel-family")
             check("보호자 알림장 생성", "보호자님" in fam, fam[:60])
             check("알림장 인사", "안녕하세요" in fam)
+            check("알림장 마무리(정중)", "보내시기 바랍니다" in fam, fam[-80:])
             pg.click("#copy-btn")
             pg.wait_for_timeout(200)
             check("복사 피드백", pg.inner_text("#copy-btn") in ("복사됨", "복사"), pg.inner_text("#copy-btn"))
@@ -135,7 +178,7 @@ def run():
             pg.click('.tab[data-panel="panel-record"]')
             pg.fill("#memo", "어머니가 새벽에 화장실 가시다가 넘어질 뻔해서 부축함. 무릎이 아프시다고 함. 아침 식사는 죽 반 그릇 드심. 혈압약 복용함.")
             pg.click("#generate-btn")
-            pg.wait_for_timeout(150)
+            pg.wait_for_timeout(200)
             rec2 = pg.inner_text("#panel-record")
             check("낙상·통증 인식", "낙상" in rec2 and "통증" in rec2, rec2[:120])
             check("위험 신호 향후계획", "의료기관" in rec2)
@@ -143,12 +186,22 @@ def run():
             # ----- 빈 메모 -----
             pg.fill("#memo", "")
             pg.click("#generate-btn")
-            pg.wait_for_timeout(100)
-            check("빈 메모 안내", "메모를 입력하고" in pg.inner_text("#panel-record"))
+            pg.wait_for_timeout(150)
+            check("빈 메모 안내", "메모를 적으신 뒤" in pg.inner_text("#panel-record"))
 
-            # 전체 페이지 스크린샷
-            pg.goto(base, wait_until="networkidle")
-            pg.screenshot(path=os.path.join(OUT, "desktop-full.png"), full_page=True)
+            # 화면 구성 스크린샷
+            shot = ctx.new_page()
+            shot.goto(base, wait_until="networkidle")
+            shot.locator(".proof").scroll_into_view_if_needed()
+            shot.wait_for_timeout(250)
+            shot.screenshot(path=os.path.join(OUT, "desktop-proof.png"), full_page=False)
+            shot.locator("#pricing").scroll_into_view_if_needed()
+            shot.wait_for_timeout(250)
+            shot.screenshot(path=os.path.join(OUT, "desktop-pricing.png"), full_page=False)
+            shot.locator(".cta").scroll_into_view_if_needed()
+            shot.wait_for_timeout(250)
+            shot.screenshot(path=os.path.join(OUT, "desktop-cta.png"), full_page=False)
+            shot.close()
 
             overflow = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             check("데스크톱 가로 넘침 없음", overflow <= 1, overflow)
@@ -163,23 +216,27 @@ def run():
             check("모바일 HTTP 200", r2 and r2.status == 200)
             ov = mp.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             check("모바일 가로 넘침 없음", ov <= 1, ov)
+            check("모바일 하단 전환 노출", mp.locator("#mcta").is_visible())
             mp.screenshot(path=os.path.join(OUT, "mobile-hero.png"), full_page=False)
+
+            mp.eval_on_selector('input[name="q6"][value="c"]', "el => el.closest('label').scrollIntoView({block:'center'})")
             choose(mp, "q6", "c")
-            mp.click("#diag-form button[type=submit]")
+            center_click(mp, "#diag-form button[type=submit]")
             mp.wait_for_selector("#panel-result:not([hidden])")
             check("모바일 진단 결과", mp.locator("#risk-list .risk").count() == 3)
             mp.locator("#diagnose").scroll_into_view_if_needed()
             mp.wait_for_timeout(300)
             mp.screenshot(path=os.path.join(OUT, "mobile-diagnose.png"), full_page=False)
-            mp.click("#memo-presets .preset")
-            mp.click("#generate-btn")
-            mp.wait_for_timeout(150)
+            center_click(mp, "#memo-presets .preset")
+            center_click(mp, "#generate-btn")
+            mp.wait_for_timeout(250)
             check("모바일 데모 생성", "관찰 사항" in mp.inner_text("#panel-record"))
             mp.locator("#demo").scroll_into_view_if_needed()
             mp.wait_for_timeout(300)
             mp.screenshot(path=os.path.join(OUT, "mobile-demo.png"), full_page=False)
             ov2 = mp.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             check("모바일 데모 후 넘침 없음", ov2 <= 1, ov2)
+            mp.evaluate("window.scrollTo(0,0)")
             mp.screenshot(path=os.path.join(OUT, "mobile-full.png"), full_page=True)
             m.close()
             browser.close()

@@ -28,55 +28,55 @@
       w: 8, label: "기관 유형",
       opts: { nh: 0.5, gh: 0.55, dc: 0.6, hv: 0.65 },
       texts: { nh: "요양원(노인요양시설)", gh: "공동생활가정", dc: "주간보호(주야간보호)", hv: "방문요양" },
-      advice: "시설급여는 인력배치 기준과 급여제공기록지, 재가급여는 제공일수와 방문기록이 주된 지적사유입니다. 기관 유형에 맞는 점검표부터 적용하십시오."
+      advice: "시설급여에서는 인력배치 기준과 급여제공기록지가, 재가급여에서는 제공일수와 방문기록이 주된 지적사유입니다. 기관 유형에 맞는 점검표부터 적용해 보시기 바랍니다."
     },
     q2: {
       w: 6, label: "규모",
       opts: { s: 0.45, m: 0.55, l: 0.7, xl: 0.8 },
       texts: { s: "10명 미만", m: "10~29명", l: "30~79명", xl: "80명 이상" },
-      advice: "규모가 클수록 청구 건수와 인력 변동이 많아 오류가 쌓입니다. 표본이 아니라 월 단위 전수 대조가 필요합니다."
+      advice: "규모가 클수록 청구 건수와 인력 변동이 많아 오류가 쌓이기 쉽습니다. 표본이 아니라 월 단위 전수 대조가 필요합니다."
     },
     q3: {
       w: 14, label: "요양보호사 1인당 수급자 수",
       opts: { a: 0.2, b: 0.45, c: 0.75, d: 1.0, x: 0.8 },
       texts: { a: "2.0명 이하", b: "2.1~2.5명", c: "2.6~3.0명", d: "3.1명 이상", x: "모름" },
-      advice: "법정 기준에 가까울수록 근무시간 몇 시간 부족이 곧 인력배치 위반이 됩니다. 월별 근무시간을 청구 전에 집계해 두십시오."
+      advice: "법정 기준에 가까울수록 근무시간 몇 시간의 부족이 곧 인력배치 위반으로 이어집니다. 월별 근무시간을 청구 전에 미리 집계해 두시기 바랍니다."
     },
     q4: {
       w: 14, label: "기록 담당",
       opts: { a: 0.15, b: 0.55, c: 0.85, d: 0.95 },
       texts: { a: "전담 사회복지사·간호사", b: "시설장이 겸임", c: "요양보호사가 직접", d: "담당자가 자주 바뀜" },
-      advice: "기록 담당이 한 사람에게 집중되면 휴가·퇴사 시 공백이 생깁니다. 대체 작성자와 표준 문장을 정해 두십시오."
+      advice: "기록 담당이 한 사람에게 집중되면 휴가나 퇴사 때 공백이 생깁니다. 대체 작성자와 표준 문장을 미리 정해 두시기 바랍니다."
     },
     q5: {
       w: 14, label: "상태변화기록 작성 시점",
       opts: { a: 0.15, b: 0.5, c: 0.85, d: 1.0 },
       texts: { a: "당일 바로", b: "주 1회 몰아서", c: "월말에 몰아서", d: "누락이 잦음" },
-      advice: "몰아서 쓰면 시간과 상황에 대한 기억이 흐려져 사실과 다른 기록이 됩니다. 하루 3분, 당일 기록을 루틴으로 만드십시오."
+      advice: "몰아서 쓰시면 시간과 상황에 대한 기억이 흐려져 사실과 다른 기록이 됩니다. 하루 3분, 당일 기록을 습관으로 만들어 보시기 바랍니다."
     },
     q6: {
       w: 14, label: "급여제공기록 누락",
       opts: { a: 0.1, b: 0.45, c: 0.8, d: 0.95 },
       texts: { a: "거의 없음", b: "월 1~5건", c: "주 1~5건", d: "확인할 방법이 없음" },
-      advice: "누락을 인지하지 못하는 상태가 가장 위험합니다. 청구일수와 기록일수를 매달 대조하는 것만으로 절반은 줄어듭니다."
+      advice: "누락이 있다는 사실조차 모르는 상태가 가장 위험합니다. 청구 일수와 기록 일수를 매달 대조하는 것만으로도 절반은 줄어듭니다."
     },
     q7: {
       w: 12, label: "인력배치 가산·근무표",
       opts: { a: 0.2, b: 0.85, c: 0.3, d: 0.9 },
       texts: { a: "가산 청구 안 함", b: "청구 · 근무표 수기 관리", c: "청구 · 자동 관리", d: "청구 여부를 모름" },
-      advice: "인력추가배치 가산은 실제 근무시간과 청구가 어긋나면 가산분 전액이 환수 대상입니다. 근무일정표와 급여제공기록을 함께 대조하십시오."
+      advice: "인력추가배치 가산은 실제 근무시간과 청구가 어긋나면 가산분 전액이 환수 대상이 됩니다. 근무일정표와 급여제공기록을 함께 놓고 확인하시기 바랍니다."
     },
     q8: {
       w: 10, label: "최근 3년 현지조사",
       opts: { a: 0.2, b: 0.35, c: 0.75, d: 1.0 },
       texts: { a: "없음", b: "조사받았으나 지적 없음", c: "지적·시정 지시", d: "환수 처분" },
-      advice: "과거 지적 이력은 재조사 선정 가능성을 높입니다. 같은 사유가 다시 나오지 않았다는 자료를 정리해 두십시오."
+      advice: "과거 지적 이력은 재조사 대상으로 선정될 가능성을 높입니다. 같은 사유가 다시 나타나지 않았다는 자료를 정리해 두시기 바랍니다."
     },
     q9: {
       w: 8, label: "프로그램·상담 일지",
       opts: { a: 0.15, b: 0.5, c: 0.85, d: 0.9 },
       texts: { a: "정기적으로 작성", b: "가끔 작성", c: "거의 없음", d: "담당자가 없음" },
-      advice: "프로그램·상담 일지는 평가 지표이자 서비스 제공의 증빙입니다. 월 1회 정기 작성과 참여자 기록을 남기십시오."
+      advice: "프로그램·상담 일지는 평가 지표이면서 서비스 제공의 증빙이기도 합니다. 월 1회 정기 작성과 참여자 기록을 남겨 주시기 바랍니다."
     }
   };
 
@@ -118,10 +118,10 @@
   }
 
   function levelOf(score) {
-    if (score < 35) return { cls: "lv-ok", name: "안정", desc: "기록과 청구의 기본 구조가 갖춰져 있습니다. 다만 담당자가 바뀌는 달은 다시 확인하십시오." };
-    if (score < 55) return { cls: "lv-warn", name: "주의", desc: "한두 항목에서 반복적으로 틈이 생길 수 있습니다. 순서대로 정리하면 조사 전에 대부분 해소됩니다." };
-    if (score < 73) return { cls: "lv-high", name: "경계", desc: "지적 가능성이 있는 항목이 둘 이상입니다. 30일 안에 1순위 항목부터 정리하십시오." };
-    return { cls: "lv-bad", name: "위험", desc: "청구와 기록의 불일치가 환수 사유로 이어질 수 있는 상태입니다. 근무시간과 기록 누락부터 대조하십시오." };
+    if (score < 35) return { cls: "lv-ok", name: "안정", desc: "기록과 청구의 기본 구조가 잘 갖추어져 있습니다. 다만 담당자가 바뀌는 달에는 한 번 더 확인하시기 바랍니다." };
+    if (score < 55) return { cls: "lv-warn", name: "주의", desc: "한두 항목에서 틈이 반복될 수 있습니다. 순서대로 정리하시면 조사 전에 대부분 해소됩니다." };
+    if (score < 73) return { cls: "lv-high", name: "경계", desc: "지적 가능성이 있는 항목이 둘 이상입니다. 30일 안에 1순위 항목부터 정리해 보시기 바랍니다." };
+    return { cls: "lv-bad", name: "위험", desc: "청구와 기록의 불일치가 환수 사유로 이어질 수 있는 상태입니다. 근무시간과 기록 누락부터 확인하시기 바랍니다." };
   }
 
   function formatMan(won) {
@@ -186,7 +186,7 @@
     r.items.slice(0, 3).forEach(function (it, i) {
       var li = document.createElement("li");
       var tail = i === 2
-        ? '<b>' + esc(it.label) + '</b> 마무리 점검 — 이후 월 1회 자체 점검을 정례화'
+        ? '<b>' + esc(it.label) + '</b> 마무리 점검 — 이후에는 월 1회 자체 점검을 정례화하시기 바랍니다'
         : '<b>' + esc(it.label) + '</b> — ' + esc(it.advice);
       li.innerHTML = '<span>' + phases[i] + '</span><div>' + tail + '</div>';
       plan.appendChild(li);
@@ -388,27 +388,27 @@
       return "<li><b>" + esc(h.rule.label) + "</b> — " + esc(h.observe) + frag + "</li>";
     });
     if (!obs.length) {
-      obs.push("<li>메모에서 관찰 항목을 확인하지 못했습니다. 시간·상황·대상자 반응을 한 줄 더 적어 주십시오.</li>");
+      obs.push("<li>메모에서 관찰 항목을 확인하지 못했습니다. 시간과 상황, 어르신의 반응을 한 줄 더 적어 주시기 바랍니다.</li>");
     }
 
     var carry = hits.map(function (h) { return "<li>" + esc(h.rule.carry) + "</li>"; });
-    if (!carry.length) carry.push("<li>제공한 급여 내용을 확인하여 기록에 반영해야 합니다.</li>");
+    if (!carry.length) carry.push("<li>제공하신 급여 내용을 확인하신 뒤 기록에 반영해 주시기 바랍니다.</li>");
 
     var urgent = hits.filter(function (h) { return h.rule.urgent; });
     var reaction = urgent.length
-      ? "불편을 표현하신 부분이 있어 안정을 유도하였으며, 이후 상태 변화를 확인함."
-      : "담당자 관찰 범위 안에서 특이 반응은 확인되지 않음.";
+      ? "불편을 표현하신 부분이 있어 안정을 취하시도록 도왔으며, 이후 상태 변화를 확인함."
+      : "담당자가 살피는 범위 안에서 특별한 불편함은 확인되지 않음.";
 
     var plan;
     if (urgent.length) {
       var names = urgent.map(function (h) { return h.rule.label; }).join("·");
-      plan = names + " 증상의 지속 여부를 3일간 관찰하고, 지속되거나 심해지면 보호자에게 알리고 의료기관 상담을 권고함.";
+      plan = names + " 증상이 이어지는지 3일간 살피고, 계속되거나 심해지면 보호자께 알리고 의료기관 상담을 권해 드림.";
     } else if (/(처방|약)[^.]{0,12}(바뀌|변경|교체)/.test(text)) {
       plan = "변경된 처방 내용을 투약 기록에 반영하고, 다음 급여 제공 시 복약 상태와 반응을 확인함.";
     } else if (hits.some(function (h) { return h.rule.key === "med"; })) {
-      plan = "투약 후 반응과 컨디션 변화를 다음 급여 제공 시까지 관찰함.";
+      plan = "투약 뒤 반응과 컨디션 변화를 다음 급여 제공 시까지 살핌.";
     } else {
-      plan = "변화 양상을 다음 급여 제공 시까지 관찰하고 기록에 반영함.";
+      plan = "변화 양상을 다음 급여 제공 시까지 살피고 기록에 반영함.";
     }
 
     var specText = hits.map(function (h) { return h.rule.label + " — " + h.observe; }).join(". ");
@@ -420,7 +420,7 @@
       '<h5>대상자 반응</h5><p>' + esc(reaction) + "</p>" +
       '<h5>특이사항 및 향후 계획</h5><p>' + esc(plan) + "</p>" +
       '<h5>현장 메모 원문</h5><p class="quote">' + esc(text) + "</p>" +
-      '<p class="meta-line">작성일 ' + dateKo(new Date()) + " · 작성자 확인 후 서명</p>";
+      '<p class="meta-line">작성일 ' + dateKo(new Date()) + " · 담당자 확인 후 서명</p>";
 
     var plain =
       "[관찰 사항]\n" + hits.map(function (h) {
@@ -438,15 +438,15 @@
   function buildFamily(hits, honor) {
     var h = honor || "어르신";
     if (!hits.length) {
-      return { html: '<p class="doc-empty">메모에서 전달할 내용을 찾지 못했습니다.<br>식사·활동·기분을 한 줄 적어 주십시오.</p>', plain: "" };
+      return { html: '<p class="doc-empty">메모에서 전달할 내용을 찾지 못했습니다.<br>식사와 활동, 기분을 한 줄씩 적어 주시기 바랍니다.</p>', plain: "" };
     }
     var lines = hits.slice(0, 5).map(function (x) { return x.family; })
       .filter(function (v, i, a) { return a.indexOf(v) === i; });
 
-    var greet = "안녕하세요, 보호자님. 오늘 " + h + "의 하루를 알려드립니다.";
+    var greet = "안녕하세요, 보호자님. 오늘 " + h + "께서 보내신 하루를 정리해 알려드립니다.";
     var body = lines.join(" ");
-    var closing = "내일도 " + h + "의 상태를 살피겠습니다. 특이한 변화가 있으면 바로 연락드리겠습니다. 편안한 저녁 보내십시오.";
-    var sign = "— 담당자 드림";
+    var closing = "오늘도 " + h + " 곁을 지켰습니다. 내일도 같은 마음으로 살피겠습니다. 갑작스러운 변화가 있으면 바로 연락드리겠습니다. 편안한 저녁 보내시기 바랍니다.";
+    var sign = "— 담당자 올림";
 
     var plain = greet + "\n\n" + body + "\n\n" + closing + "\n\n" + sign;
     var html = '<div class="doc-family">' +
@@ -476,8 +476,8 @@
     $("doc-date").textContent = dateKo(new Date()).replace(/\.$/, "");
 
     if (!text) {
-      recordDoc.innerHTML = '<p class="doc-empty">메모를 입력하고 <b>기록 만들기</b>를 누르면 이 자리에 기록 문장이 생성됩니다.</p>';
-      familyDoc.innerHTML = '<p class="doc-empty">보호자께 보낼 안내문이 이 자리에 생성됩니다.</p>';
+      recordDoc.innerHTML = '<p class="doc-empty">메모를 적으신 뒤 <b>기록 만들기</b>를 눌러 주시면, 이 자리에 기록 문장이 만들어집니다.</p>';
+      familyDoc.innerHTML = '<p class="doc-empty">보호자께 보내실 안내문이 이 자리에 만들어집니다.</p>';
       lastPlain = { record: "", family: "" };
       renderRecognized([]);
       $("doc-status").textContent = "대기 중";
@@ -498,7 +498,7 @@
     renderRecognized(hits);
 
     var status = hits.length
-      ? "생성 완료 · 담당자 확인 필요"
+      ? "작성 완료 · 담당자 확인 필요"
       : "관찰 항목 없음 · 메모 보완 필요";
     $("doc-status").textContent = status;
 
@@ -588,6 +588,7 @@
   var docDateEl = $("doc-date");
   if (docDateEl) docDateEl.textContent = dateKo(t).replace(/\.$/, "");
   $("re-inst").textContent = "기관명 미입력";
+  $("ph-name").textContent = "—";
   $("re-date").textContent = dateKo(t);
   $("ph-date").textContent = dateKo(t);
 
