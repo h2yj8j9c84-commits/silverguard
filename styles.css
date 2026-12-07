@@ -436,7 +436,7 @@ th.col-pro{background:#EAF1F7!important}
 /* ---------- 인쇄 ---------- */
 @media print{
   @page{margin:16mm 14mm}
-  .topline,.site-head,.hero,#problem,#how,#demo,#pricing,#data,#faq,.cta,.site-foot,
+  .topline,.site-head,.hero,#problem,#difference,#how,#demo,#pricing,#data,#faq,.cta,.site-foot,
   .diag-form,.report-empty,.report-act,.report-note,.skip{display:none!important}
   body{background:#fff;font-size:10pt;color:#000}
   .sec#diagnose{padding:0}
