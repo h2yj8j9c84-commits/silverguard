@@ -814,3 +814,10 @@ th.col-pro{background:#EAF1F7!important}
 }
 
 .sec-title{text-wrap:balance}
+
+.pitch-act{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
+.pitch-act span{font-size:13px;color:var(--muted)}
+@media (max-width:760px){
+  .pitch-act{gap:10px}
+  .pitch-act .btn{width:100%}
+}
