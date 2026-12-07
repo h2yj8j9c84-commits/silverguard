@@ -621,7 +621,7 @@ th.col-pro{background:#EAF1F7!important}
 .proof-v{margin-top:8px;font-size:clamp(32px,3.6vw,42px);font-weight:800;line-height:1.1;letter-spacing:-.045em;color:var(--danger);font-variant-numeric:tabular-nums}
 .proof-us .proof-v{color:var(--brand)}
 .proof-v span{font-size:19px;font-weight:700;margin-left:5px;letter-spacing:-.02em}
-.proof-v .pv-month{font-size:19px;font-weight:700;margin:0 7px 0 0;letter-spacing:-.02em;vertical-align:2px}
+.proof-v .pv-month{font-size:19px;font-weight:700;letter-spacing:-.02em;vertical-align:2px}
 .proof-s{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.6}
 .proof-mid{display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--faint)}
 .proof-mid span{padding:5px 0}
