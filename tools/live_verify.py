@@ -67,6 +67,15 @@ def main():
             # 대조링크 디자인 시스템
             check("%s 상단 고정 헤더" % tag,
                   pg.eval_on_selector(".site-header", "el => getComputedStyle(el).position") == "sticky")
+            brand = pg.evaluate("""() => {
+              const t = document.querySelector('.site-header .logo-text');
+              const e = document.querySelector('.site-header .logo-en');
+              const lh = parseFloat(getComputedStyle(t).lineHeight);
+              return {ko: t.textContent.trim(), en: e.textContent.trim(),
+                      lines: Math.round(t.getBoundingClientRect().height / lh)};
+            }""")
+            check("%s 헤더 브랜드 실버가드케어·SilverGuard Care" % tag,
+                  brand["ko"] == "실버가드케어" and brand["en"].upper() == "SILVERGUARD CARE" and brand["lines"] == 1, brand)
             check("%s 내비 7개" % tag, pg.locator(".site-nav a").count() == 7, pg.locator(".site-nav a").count())
             check("%s 히어로 2단" % tag,
                   pg.evaluate("getComputedStyle(document.querySelector('.hero-grid')).gridTemplateColumns.split(' ').length") == 2)

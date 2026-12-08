@@ -218,6 +218,21 @@ def run():
             check("헤더 높이 68px(테두리 포함 69)·로고 마크", head["hgt"] in (68, 69) and head["logo"], head)
             check("내비 7개·헤더 버튼 2개", head["links"] == 7 and head["acts"] == 2, head)
             check("헤더 블러 배경(대조링크와 같은 처리)", "blur" in (head["blur"] or ""), head["blur"])
+            brand = pg.evaluate("""() => {
+              const t = document.querySelector('.site-header .logo-text');
+              const e = document.querySelector('.site-header .logo-en');
+              const l = document.querySelector('.site-header .logo');
+              const n = document.querySelector('.site-nav');
+              const lh = parseFloat(getComputedStyle(t).lineHeight);
+              return {ko: t.textContent.trim(), en: e.textContent.trim(),
+                      koLines: Math.round(t.getBoundingClientRect().height / lh),
+                      aria: l.getAttribute('aria-label'),
+                      gapToNav: n.offsetParent ? Math.round(n.getBoundingClientRect().x - l.getBoundingClientRect().right) : null};
+            }""")
+            check("헤더 브랜드 문구 실버가드케어·SilverGuard Care",
+                  brand["ko"] == "실버가드케어" and brand["en"].upper() == "SILVERGUARD CARE" and brand["aria"] == "실버가드케어 홈", brand)
+            check("헤더 브랜드 한 줄 유지·내비와 겹치지 않음",
+                  brand["koLines"] == 1 and (brand["gapToNav"] is None or brand["gapToNav"] >= 24), brand)
             pg.evaluate("window.scrollTo(0, 600)")
             pg.wait_for_timeout(250)
             check("스크롤 시 헤더 그림자(is-scrolled)",
