@@ -273,8 +273,39 @@
     updateProgress();
   }
 
+  /* 인쇄: 진단 리포트만 한 장으로. 화면 요소를 숨기는 대신 리포트를 인쇄용 영역에 옮겨 담는다. */
   var printBtn = $("print-btn");
-  if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
+  if (printBtn) {
+    printBtn.addEventListener("click", function () {
+      var area = $("print-report");
+      if (!area) { window.print(); return; }
+      area.innerHTML = "";
+      var head = document.querySelector("#panel-result .print-head");
+      if (head) area.appendChild(head.cloneNode(true));
+      var body = area.appendChild(document.createElement("div"));
+      body.className = "print-body";
+      var report = $("panel-result");
+      if (report) {
+        Array.prototype.forEach.call(report.children, function (child) {
+          if (child.classList.contains("print-head") || child.classList.contains("report-act") ||
+              child.classList.contains("report-note")) return;
+          var copy = child.cloneNode(true);
+          if (copy.id) copy.id = "print-" + copy.id;
+          copy.removeAttribute("hidden");
+          body.appendChild(copy);
+        });
+      }
+      var note = document.createElement("p");
+      note.className = "print-report-note";
+      note.textContent = "본 진단은 참고용 자가점검입니다. 공단의 조사 결과나 법적 판단을 예측하지 않습니다.";
+      body.appendChild(note);
+      document.body.classList.add("printing-report");
+      var clear = function () { document.body.classList.remove("printing-report"); };
+      window.addEventListener("afterprint", clear, { once: true });
+      window.print();
+      setTimeout(clear, 1200);
+    });
+  }
 
   /* 결과 링크: 답을 주소에 담아 직원·회계사에게 보낼 수 있게 한다.
      기관명은 링크에 넣지 않는다(개인·기관 식별 정보가 주소에 남지 않도록). */
@@ -812,30 +843,54 @@
     });
   }
 
-  /* ---------- v3: 읽기 진행 막대 ---------- */
-  var readFill = $("readbar-fill");
-  var ticking = false;
+  /* =========================================================
+     4. 화면 틀 — 상단 고정 메뉴, 작업실 탭, 현재 섹션 표시
+     ========================================================= */
 
-  function paintProgress() {
-    ticking = false;
-    if (!readFill) return;
-    var el = document.documentElement;
-    var max = el.scrollHeight - el.clientHeight;
-    var y = window.pageYOffset || el.scrollTop || 0;
-    var pct = max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0;
-    readFill.style.width = pct.toFixed(2) + "%";
+  /* 작업실 탭: 위험 진단 / 기록 변환 */
+  function switchTab(name) {
+    var btns = document.querySelectorAll(".tab-btn");
+    Array.prototype.forEach.call(btns, function (b) {
+      var on = b.getAttribute("data-tab") === name;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".tab-panel"), function (p) {
+      p.classList.toggle("active", p.id === "tab-" + name);
+    });
   }
 
-  window.addEventListener("scroll", function () {
-    if (!ticking) { ticking = true; window.requestAnimationFrame(paintProgress); }
-  }, { passive: true });
-  window.addEventListener("resize", paintProgress, { passive: true });
-  paintProgress();
+  Array.prototype.forEach.call(document.querySelectorAll(".tab-btn"), function (btn) {
+    btn.addEventListener("click", function () { switchTab(btn.getAttribute("data-tab")); });
+  });
 
-  /* ---------- v3: 지금 보고 계신 섹션 표시 ---------- */
-  var navLinks = Array.prototype.slice.call(
-    document.querySelectorAll('.nav a[href^="#"], .jump a[href^="#"]')
-  );
+  /* 탭 안으로 바로 가는 링크 (#demo + 진단/기록) */
+  function goToTab(name) {
+    switchTab(name);
+    var demo = $("demo");
+    if (demo) demo.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tab-target]"), function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var name = a.getAttribute("data-tab-target");
+      if (location.hash !== "#demo") history.replaceState(null, "", "#demo");
+      goToTab(name);
+    });
+  });
+
+  /* 주소에 담긴 진단 결과 링크(?q=...)는 결과를 보여 준 뒤 진단 탭을 연다 */
+  if (/[?&]q=/.test(location.search)) switchTab("diagnose");
+
+  /* 상단 메뉴: 스크롤 시 그림자 + 현재 섹션 표시 */
+  var header = document.querySelector(".site-header");
+  if (header) {
+    var onScroll = function () { header.classList.toggle("is-scrolled", window.scrollY > 8); };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.site-nav a[href^="#"], .footer-col a[href^="#"]'));
   var linkFor = {};
   navLinks.forEach(function (a) {
     var id = a.getAttribute("href").slice(1);
@@ -847,29 +902,17 @@
   }).filter(Boolean);
 
   if ("IntersectionObserver" in window && spyTargets.length) {
+    var ratios = new Map();
     var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var id = en.target.id;
-        navLinks.forEach(function (a) { a.removeAttribute("aria-current"); });
-        (linkFor[id] || []).forEach(function (a) { a.setAttribute("aria-current", "true"); });
-      });
-    }, { rootMargin: "-42% 0px -52% 0px" });
+      entries.forEach(function (en) { ratios.set(en.target, en.isIntersecting ? en.intersectionRatio : 0); });
+      var best = null;
+      var bestRatio = 0;
+      ratios.forEach(function (ratio, sec) { if (ratio > bestRatio) { bestRatio = ratio; best = sec; } });
+      navLinks.forEach(function (a) { a.removeAttribute("aria-current"); });
+      if (best && bestRatio > 0.1) {
+        (linkFor[best.id] || []).forEach(function (a) { a.setAttribute("aria-current", "true"); });
+      }
+    }, { rootMargin: "-96px 0px -45% 0px", threshold: [0, 0.12, 0.35, 0.6, 1] });
     spyTargets.forEach(function (t) { spy.observe(t); });
-  }
-
-  /* ---------- v3: 모바일 하단 전환은 상담·푸터에서 물러난다 ---------- */
-  var mcta = $("mcta");
-  if (mcta && "IntersectionObserver" in window) {
-    var tailEls = [document.getElementById("contact"), document.querySelector(".site-foot")].filter(Boolean);
-    var tailState = [];
-    tailEls.forEach(function (el, i) { tailState[i] = false; el.setAttribute("data-tail", String(i)); });
-    var tailIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        tailState[Number(en.target.getAttribute("data-tail"))] = en.isIntersecting;
-      });
-      mcta.classList.toggle("is-off", tailState.some(Boolean));
-    }, { threshold: 0.04 });
-    tailEls.forEach(function (el) { tailIO.observe(el); });
   }
 })();
