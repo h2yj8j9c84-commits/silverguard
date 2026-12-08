@@ -125,7 +125,8 @@ def run():
                 },
                 size: { h1: px('h1'), h2: px('h2'), h3: px('h3'), body: px('body') },
                 readyMaru: document.fonts.check('16px MaruBuri') && document.fonts.check('700 16px MaruBuri'),
-                readyPre: document.fonts.check('16px "Pretendard Variable"') || document.fonts.check('16px Pretendard')
+                readyPre: document.fonts.check('16px "Pretendard Variable"') || document.fonts.check('16px Pretendard'),
+                synth: cs('body').fontSynthesis
               };
             }""")
             check("본문 글꼴이 Pretendard Variable", "Pretendard" in font_info["bodyFam"], font_info["bodyFam"])
@@ -145,7 +146,11 @@ def run():
             check("인조 볼드 없음(본문 400·제목 700)",
                   font_info["weights"]["body"] == "400" and font_info["weights"]["h1"] == "700", font_info["weights"])
             body_stroke = max(font_info["stroke"][k] for k in ("body", "p", "btn", "td"))
-            check("본문 Pretendard 스트로크 제거(원래 굵기)", body_stroke == 0, font_info["stroke"])
+            check("전체 요소 두께 보정 0.012em 유지(본문·표·버튼)",
+                  all(abs(font_info["stroke"][k] - 0.012 * 16) <= 0.03 for k in ("body", "p", "btn")),
+                  font_info["stroke"])
+            check("본문 두께 보정 적용(0 이상)", body_stroke >= 0.15, font_info["stroke"])
+            check("인조 볼드 합성 금지(font-synthesis:none)", font_info["synth"] == "none", font_info["synth"])
             # 제목 두께 보정은 .012em 그대로 유지(더 굵게도 얇게도 아님)
             h_strokes = [(font_info["stroke"][k], font_info["size"][k]) for k in ("h1", "h2", "h3")]
             check("제목 두께 보정 0.012em 유지",

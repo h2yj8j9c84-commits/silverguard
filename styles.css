@@ -75,12 +75,15 @@ body{
   word-break:keep-all;overflow-wrap:break-word;
 }
 img,svg{max-width:100%}
-/* 제목만 마루부리. 두께 보정: 마루부리는 같은 크기에서 고딕보다 획이 가늘게 읽힌다.
-   굵기를 한 단계 올리면(SemiBold) 제목이 과해지므로, 글자 크기에 비례하는 미세 외곽선
-   (.012em ≈ 30px에서 0.36px)으로 약 10% 묵직하게 맞춘다. 글자 폭·자간·줄바꿈은 그대로다.
-   본문(Pretendard Variable)에는 적용하지 않는다 — 원래 굵기 그대로 보이게 둔다. */
-h1,h2,h3,h4,h5{font-family:var(--serif);-webkit-text-stroke:.012em currentColor;font-synthesis:none}
+/* 두께 10% 상향(전체 요소 유지): 마루부리·Pretendard 모두 같은 크기에서 고딕 기준보다 획이
+   가늘게 읽히므로, 글자 크기에 비례하는 미세 외곽선(.012em ≈ 16px에서 0.19px)으로 약 10%
+   묵직하게 맞춘다. 글자 폭·자간·줄바꿈은 그대로라 배치는 변하지 않고, 자간이 벌어지거나
+   인조 볼드처럼 뭉개지지 않는다. 아이콘(SVG)에는 적용하지 않는다. */
+body,body *{-webkit-text-stroke:.012em currentColor}
 svg,svg *{-webkit-text-stroke:0}
+/* 인조 볼드·기울임 금지: 없는 굵기를 요구해도 브라우저가 합성하지 않게 한다. */
+body{font-synthesis:none}
+h1,h2,h3,h4,h5{font-family:var(--serif)}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,h4,h5{margin:0;line-height:1.38;letter-spacing:-.025em;font-weight:700;color:var(--ink)}
 p{margin:0}
