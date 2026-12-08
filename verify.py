@@ -313,6 +313,11 @@ def run():
                   all(k in pg.inner_text(".prep") for k in ("4-1 청구내역상세", "2-2 근무일정표", "4-4 급여제공기록")))
             check("점검 규칙 8행", pg.locator(".rules-table tbody tr").count() == 8)
             check("제품 원칙 문구", "기록에 없는 서비스는 청구하지 않습니다" in pg.inner_text("#how"))
+            basis = pg.inner_text(".basis-line")
+            check("대조 기준 4종 칩(지침·공시·판례)",
+                  all(k in basis for k in ("현지조사 점검 지침", "급여비용 청구 지침", "경영공시", "2024두55723")), basis[:100])
+            check("v3 운영 문구 유지(8개 교차 대조 규칙·4주 시범 대조·상시 접수)",
+                  "8개 교차 대조 규칙" in basis and "4주 시범 대조" in pg.inner_text(".prep") and "상시 접수" in pg.inner_text(".prep"))
 
             # ---------- 04 작업실: 탭 ----------
             tabs = pg.evaluate("""() => ({

@@ -58,7 +58,7 @@
 | `app.js` | 진단 규칙 엔진, 기록 변환 규칙, 결과 링크, 상담 요청서 |
 | `assets/fonts/` | Pretendard Variable 서브셋 woff2 (458KB, 자체 호스팅) |
 | `tools/subset_fonts.py` | 글꼴 서브셋 재생성 (`python3 tools/subset_fonts.py all`) |
-| `verify.py` | Playwright 브라우저 검증 (172개 항목 · 대조링크 디자인 대조 포함) |
+| `verify.py` | Playwright 브라우저 검증 (174개 항목 · 대조링크 디자인 대조 포함) |
 | `tools/live_verify.py` | 배포본(GitHub Pages·사용자 도메인) 라이브 검증 |
 | `tools/reference_crawl.py` | v3 레퍼런스 실측 수집(재현용, 결과물은 저장소 밖 `../reference/`) |
 | `deploy.sh` | main push + gh-pages 게시 (`./deploy.sh "메시지"`) |
@@ -66,8 +66,8 @@
 ## 검증
 
 ```bash
-python3 verify.py             # 172/172 통과
-python3 tools/live_verify.py  # 배포 후 라이브 30/30 통과(GitHub Pages·사용자 도메인)
+python3 verify.py             # 174/174 통과
+python3 tools/live_verify.py  # 배포 후 라이브 60/60 통과(GitHub Pages·사용자 도메인 두 곳)
 # 데스크톱 1440·1280 · 태블릿 768 · 모바일 390·375·320
 ```
 

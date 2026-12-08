@@ -12,8 +12,10 @@ os.environ["LD_LIBRARY_PATH"] = "/workspace/chromedeps/root/usr/lib/x86_64-linux
 
 URLS = [
     ("gh", "https://h2yj8j9c84-commits.github.io/silverguard/", "v4-daejolink-style-live-gh"),
-    ("www", "https://www.silverguardcare.co.kr/", "v4-daejolink-style-live-www"),
+    ("www", "http://www.silverguardcare.co.kr/", "v4-daejolink-style-live-www"),
 ]
+# GitHub Pages 주소는 CNAME(www.silverguardcare.co.kr)으로 301 이동한다. 두 주소 모두 이 사이트로 본다.
+OWN_HOSTS = {"h2yj8j9c84-commits.github.io", "www.silverguardcare.co.kr", "silverguardcare.co.kr"}
 HIGH = [("q1", "hv"), ("q2", "xl"), ("q3", "d"), ("q4", "d"), ("q5", "d"), ("q6", "d"), ("q7", "b"), ("q8", "d"), ("q9", "c")]
 RESULTS = []
 
@@ -28,6 +30,12 @@ def choose(pg, pairs):
         sel = 'input[name="%s"][value="%s"]' % (name, val)
         if not pg.is_checked(sel):
             pg.locator("label.opt:has(%s) span" % sel).first.click()
+
+
+def top(pg):
+    """부드러운 스크롤을 잠시 끄고 맨 위로 올린 뒤 캡처한다(히어로 증거 사진)."""
+    pg.evaluate("document.documentElement.style.scrollBehavior='auto'; document.scrollingElement.scrollTop=0")
+    pg.wait_for_timeout(400)
 
 
 def overflow(pg):
@@ -47,7 +55,7 @@ def main():
             pg.on("console", lambda m: errs.append("console:" + m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda e: errs.append("pageerror:" + str(e)))
             pg.on("request", lambda r: ext.add(r.url.split("/")[2])
-                  if r.url.startswith("http") and url.split("/")[2] not in r.url else None)
+                  if r.url.startswith("http") and r.url.split("/")[2] not in OWN_HOSTS else None)
             r = pg.goto(url + "?v=v4live", wait_until="networkidle", timeout=45000)
             check("%s 라이브 HTTP 200" % tag, r is not None and r.status == 200, getattr(r, "status", None))
 
@@ -86,7 +94,10 @@ def main():
                   pg.locator("#risk-list .risk").count() == 3
                   and "원" in pg.inner_text("#exposure-value")
                   and pg.locator("#plan-list li").count() == 3)
-            pg.screenshot(path=os.path.join(OUT, shot + "-diagnose.png"))
+            pg.add_style_tag(content=".site-header{position:static !important}")
+            pg.locator("#diag-panel").screenshot(path=os.path.join(OUT, shot + "-diagnose-result.png"))
+            pg.locator("#app-shell-root") if False else None
+            pg.locator(".app-shell").screenshot(path=os.path.join(OUT, shot + "-workspace.png"))
             pg.emulate_media(media="print")
             pg.wait_for_timeout(200)
             pg.emulate_media(media="screen")
@@ -117,8 +128,7 @@ def main():
             check("%s 콘솔 에러 0" % tag, len(errs) == 0, "; ".join(errs[:3]))
             check("%s 1280 넘침 없음" % tag, overflow(pg) <= 1, overflow(pg))
 
-            pg.evaluate("window.scrollTo(0, 0)")
-            pg.wait_for_timeout(300)
+            top(pg)
             pg.screenshot(path=os.path.join(OUT, shot + "-hero.png"))
             pg.locator("#pricing").scroll_into_view_if_needed()
             pg.wait_for_timeout(400)
