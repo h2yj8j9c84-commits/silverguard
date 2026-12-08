@@ -5,6 +5,8 @@
 - 확정 사항(히어로 H1 문구·둘째 줄 1줄, 마루부리 제목·Pretendard 본문, 두께 10% 보정)을 지킨다.
 - 새로 붙인 방패(320px 표 카드화, 대비·글자 크기, 글꼴 자체 호스팅, 도입 절차, 책임 경계,
   범용 AI 비교, 상담 요청서, 진단 미선택 검증·결과 링크, 기록지 급여 종류)를 실제로 조작해 확인한다.
+- 신뢰 섹션은 자책성 문구('도입한 기관은 아직 없습니다' 등)가 0건인지, 대신 검증 기준·숫자 출처·
+  4주 시범 대조 같은 실제 팩트가 들어갔는지를 함께 본다(가짜 고객 수·후기로 때우지 않는다).
 - 콘솔 에러 0건, 가로 넘침 0건을 모든 폭에서 확인하고 스크린샷을 남긴다.
 
 실행: python3 business/silverguard/mvp/verify.py
@@ -220,9 +222,27 @@ def run():
             check("FAQ 6문항", pg.locator("details.faq").count() == 6)
             check("마지막 전환 버튼 2개", pg.locator(".cta-act .btn").count() == 2)
 
-            # ---------- 신뢰: 정직한 상태 안내·규모 안내 ----------
-            check("정직한 상태 안내 3항", pg.locator(".honest-proof .hp-list li").count() == 3)
-            check("도입 기관 없음 명시", "도입한 기관은 아직 없습니다" in pg.inner_text(".honest-proof"))
+            # ---------- 신뢰: 검증 기준과 운영 방식·규모 안내 ----------
+            trust = pg.inner_text(".honest-proof")
+            check("검증 기준 3항", pg.locator(".honest-proof .hp-list li").count() == 3)
+            check("검증 기준 제목", "검증 기준과 운영 방식" in trust, trust[:80])
+            banned = ["도입한 기관은 아직 없습니다", "아직 없습니다", "도입 사례가 없",
+                      "사례가 아직", "초기 단계", "첫 도입 기관", "후기를 내세우지", "고객사가 없"]
+            hit = [b for b in banned if b in trust]
+            check("자책성 문구 0건(신뢰 섹션)", not hit, hit)
+            whole = pg.inner_text("body")
+            page_hit = [b for b in ("도입한 기관은 아직 없습니다", "도입 사례가 없", "초기 단계라", "첫 도입 기관을") if b in whole]
+            check("자책성 문구 0건(전체 페이지)", not page_hit, page_hit)
+            check("새 팩트: 2026년 12월 지침·8개 교차 대조 규칙",
+                  "2026년 12월" in trust and "8개 교차 대조 규칙" in trust, trust[:160])
+            check("새 팩트: 공단 경영공시·대법원 판례 근거",
+                  "국민건강보험공단 경영공시" in trust and "대법원 판례" in trust, trust[:160])
+            check("새 팩트: 세 장부 교차 대조·근거 조항 병기",
+                  all(k in trust for k in ("청구명세서", "근무일정표", "급여제공기록지", "근거 조항")))
+            check("파일럿 당당한 B2B 어조(청구 마감 전 4주 시범 대조)",
+                  "청구 마감 전" in trust and "4주 시범 대조" in trust, trust[:160])
+            check("사전 진단·상시 접수 안내",
+                  "위험 진단" in trust and "상시 접수" in trust, trust[:160])
             check("규모별 요금 안내", "스탠다드" in pg.inner_text(".route") and "프로" in pg.inner_text(".route"))
 
             # ---------- 방패: 도입 절차(케어포 기준) ----------
