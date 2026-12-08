@@ -459,6 +459,101 @@ def run():
             personal_mail = "manguny" + "son"
             check("개인 메일 미노출(페이지 전체)", personal_mail not in pg.content().lower())
 
+            # ---------- v3: 레퍼런스 실측 반영 디테일 ----------
+            # 1) 대조 기준 칩 (Vanta·Drata의 프레임워크 칩 문법을 공개 자료 이름으로)
+            check("v3 대조 기준 칩 4개", pg.locator(".evidence li").count() == 4,
+                  pg.locator(".evidence li").count())
+            ev = pg.inner_text(".evidence")
+            check("v3 대조 기준에 지침·공시·판례 명시",
+                  all(k in ev for k in ("현지조사 점검 지침", "급여비용 청구 지침", "경영공시", "2024두55723")), ev[:120])
+            pg.locator(".evidence").scroll_into_view_if_needed()
+            pg.wait_for_timeout(250)
+            pg.locator(".evidence").screenshot(path=os.path.join(OUT, "v3-evidence.png"))
+
+            # 2) 히어로 사실 4항 + 카드 등록 없음 (Ramp 사실 라벨 바 축소판)
+            check("v3 히어로 사실 4항", pg.locator(".hero-meta li").count() == 4, pg.locator(".hero-meta li").count())
+            check("v3 '카드 등록 없음' 표기", "카드 등록 없음" in pg.inner_text(".hero-meta"))
+
+            # 3) 요금: 하루 환산·연간 결제·포함/별도
+            check("v3 요금 카드 하루 환산 3개", pg.locator(".plans .pcard-sub").count() == 3,
+                  pg.locator(".plans .pcard-sub").count())
+            sub_txt = pg.inner_text(".pcard-pick .pcard-sub")
+            check("v3 스탠다드 하루 9,700원·연 290만", "9,700" in sub_txt and "290만" in sub_txt, sub_txt)
+            check("v3 연간 2개월분 무료 표기", "2개월분 무료" in sub_txt, sub_txt)
+            inc = pg.inner_text(".vat-include")
+            check("v3 요금 포함/별도 안내", "요금에 포함" in inc and "부가가치세 10%" in inc, inc)
+
+            # 4) 계산 근거 접이식 (Drata·Avalara의 수치 근거 태도)
+            check("v3 계산 근거 접이식 존재", pg.locator("details.calc").count() == 1)
+            check("v3 계산 근거 기본은 닫힘", not pg.locator("details.calc").evaluate("el => el.open"))
+            pg.locator("details.calc summary").click()
+            pg.wait_for_timeout(200)
+            check("v3 계산 근거 펼침", pg.locator("details.calc").evaluate("el => el.open"))
+            calc_rows = pg.locator(".calc-tbl tbody tr").count()
+            check("v3 계산 근거 4행", calc_rows == 4, calc_rows)
+            calc_txt = pg.inner_text(".calc-tbl")
+            check("v3 계산 값(65.1개월·18.4%·9,667원)",
+                  all(k in calc_txt for k in ("65.1개월", "18.4%", "9,667원")), calc_txt[:160])
+            pg.locator(".plans").scroll_into_view_if_needed()
+            pg.wait_for_timeout(250)
+            pg.locator(".plans").screenshot(path=os.path.join(OUT, "v3-pricing.png"))
+            pg.screenshot(path=os.path.join(OUT, "v3-pricing-calc.png"), full_page=False)
+
+            # 5) 상담: 보내신 뒤 진행 3단 (Stripe·Ramp의 next step)
+            check("v3 상담 후 진행 3단", pg.locator(".nextsteps li").count() == 3,
+                  pg.locator(".nextsteps li").count())
+            ns = pg.inner_text(".nextsteps")
+            check("v3 진행 3단에 답장·파일럿·리포트",
+                  all(k in ns for k in ("답장", "파일럿", "리포트")), ns[:120])
+            pg.locator(".nextsteps").scroll_into_view_if_needed()
+            pg.wait_for_timeout(250)
+            pg.locator(".nextsteps").screenshot(path=os.path.join(OUT, "v3-nextsteps.png"))
+
+            # 6) 푸터 최종 업데이트
+            check("v3 푸터 최종 업데이트·버전", "최종 업데이트 2026-12-08" in pg.inner_text(".site-foot"))
+
+            # 7) 읽기 진행 막대
+            check("v3 읽기 진행 막대 존재", pg.locator("#readbar-fill").count() == 1)
+            check("v3 진행 막대 장식 처리(aria-hidden)",
+                  pg.get_attribute(".readbar", "aria-hidden") == "true")
+            pg.evaluate("document.documentElement.style.scrollBehavior = 'auto'")
+            pg.evaluate("window.scrollTo(0, 0)")
+            try:
+                pg.wait_for_function("window.pageYOffset <= 1", timeout=4000)
+            except Exception:
+                pass
+            pg.wait_for_timeout(250)
+            top_w = pg.eval_on_selector("#readbar-fill", "el => parseFloat(el.style.width) || 0")
+            pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+            try:
+                pg.wait_for_function(
+                    "window.pageYOffset >= document.documentElement.scrollHeight - window.innerHeight - 2", timeout=4000)
+            except Exception:
+                pass
+            pg.wait_for_timeout(250)
+            end_w = pg.eval_on_selector("#readbar-fill", "el => parseFloat(el.style.width) || 0")
+            check("v3 진행 막대 0%→100% 동작", top_w <= 1 and end_w >= 95, "%s → %s" % (top_w, end_w))
+
+            # 8) 현재 섹션 표시(스크롤 연동)
+            pg.eval_on_selector("#pricing", "el => el.scrollIntoView({block:'center'})")
+            pg.wait_for_timeout(600)
+            cur = pg.locator('.nav a[href="#pricing"]').get_attribute("aria-current")
+            check("v3 현재 섹션 표시(#pricing)", cur == "true", cur)
+            others = pg.locator('.nav a[aria-current="true"]').count()
+            check("v3 현재 섹션 하나만 표시", others == 1, others)
+
+            # 9) 표 행 hover (실무 화면 문법)
+            pg.eval_on_selector(".tbl-compare", "el => el.scrollIntoView({block:'center'})")
+            pg.wait_for_timeout(250)
+            pg.hover(".tbl-compare tbody tr:nth-child(2) td:nth-child(2)")
+            pg.wait_for_timeout(250)
+            hover_bg = pg.eval_on_selector(".tbl-compare tbody tr:nth-child(2) td:nth-child(2)",
+                                           "el => getComputedStyle(el).backgroundColor")
+            check("v3 비교표 행 hover 반영", hover_bg not in ("rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"), hover_bg)
+
+            pg.evaluate("window.scrollTo(0, 0)")
+            pg.wait_for_timeout(200)
+
             # 화면 구성 스크린샷
             shot = ctx.new_page()
             shot.goto(base, wait_until="networkidle")
@@ -527,6 +622,11 @@ def run():
             mp.locator("#contact").scroll_into_view_if_needed()
             mp.wait_for_timeout(250)
             mp.screenshot(path=os.path.join(OUT, "mobile-contact.png"), full_page=False)
+            mp.locator("#contact").scroll_into_view_if_needed()
+            mp.wait_for_timeout(500)
+            check("v3 모바일 하단 전환, 상담에서는 물러남",
+                  "is-off" in (mp.get_attribute("#mcta", "class") or ""), mp.get_attribute("#mcta", "class"))
+            mp.screenshot(path=os.path.join(OUT, "v3-mobile-contact.png"), full_page=False)
             mp.evaluate("window.scrollTo(0,0)")
             m.close()
             full_shot(browser, base, os.path.join(OUT, "mobile-full.png"), width=390, height=844, mobile=True)

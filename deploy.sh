@@ -9,4 +9,4 @@ git add -A
 git -c user.name="h2yj8j9c84-commits" -c user.email="h2yj8j9c84-commits@users.noreply.github.com" commit -m "$MSG" || echo "변경 없음"
 git push origin main
 git push origin main:gh-pages --force
-echo "배포 완료: https://h2yj8j9c84-commits.github.io/silverguard/"
+echo "배포 완료: https://www.silverguardcare.co.kr/ (GitHub Pages: https://h2yj8j9c84-commits.github.io/silverguard/)"

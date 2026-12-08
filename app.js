@@ -811,4 +811,65 @@
       setTimeout(clear, 1200);
     });
   }
+
+  /* ---------- v3: 읽기 진행 막대 ---------- */
+  var readFill = $("readbar-fill");
+  var ticking = false;
+
+  function paintProgress() {
+    ticking = false;
+    if (!readFill) return;
+    var el = document.documentElement;
+    var max = el.scrollHeight - el.clientHeight;
+    var y = window.pageYOffset || el.scrollTop || 0;
+    var pct = max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0;
+    readFill.style.width = pct.toFixed(2) + "%";
+  }
+
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(paintProgress); }
+  }, { passive: true });
+  window.addEventListener("resize", paintProgress, { passive: true });
+  paintProgress();
+
+  /* ---------- v3: 지금 보고 계신 섹션 표시 ---------- */
+  var navLinks = Array.prototype.slice.call(
+    document.querySelectorAll('.nav a[href^="#"], .jump a[href^="#"]')
+  );
+  var linkFor = {};
+  navLinks.forEach(function (a) {
+    var id = a.getAttribute("href").slice(1);
+    if (!id) return;
+    (linkFor[id] = linkFor[id] || []).push(a);
+  });
+  var spyTargets = Object.keys(linkFor).map(function (id) {
+    return document.getElementById(id);
+  }).filter(Boolean);
+
+  if ("IntersectionObserver" in window && spyTargets.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var id = en.target.id;
+        navLinks.forEach(function (a) { a.removeAttribute("aria-current"); });
+        (linkFor[id] || []).forEach(function (a) { a.setAttribute("aria-current", "true"); });
+      });
+    }, { rootMargin: "-42% 0px -52% 0px" });
+    spyTargets.forEach(function (t) { spy.observe(t); });
+  }
+
+  /* ---------- v3: 모바일 하단 전환은 상담·푸터에서 물러난다 ---------- */
+  var mcta = $("mcta");
+  if (mcta && "IntersectionObserver" in window) {
+    var tailEls = [document.getElementById("contact"), document.querySelector(".site-foot")].filter(Boolean);
+    var tailState = [];
+    tailEls.forEach(function (el, i) { tailState[i] = false; el.setAttribute("data-tail", String(i)); });
+    var tailIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        tailState[Number(en.target.getAttribute("data-tail"))] = en.isIntersecting;
+      });
+      mcta.classList.toggle("is-off", tailState.some(Boolean));
+    }, { threshold: 0.04 });
+    tailEls.forEach(function (el) { tailIO.observe(el); });
+  }
 })();

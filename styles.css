@@ -1057,3 +1057,114 @@ th.col-pro{background:#EAF1F7!important}
   .pitch-act{gap:10px}
   .pitch-act .btn{width:100%}
 }
+
+/* =========================================================
+   v3 — 레퍼런스 실측 반영 디테일
+   근거: business/silverguard/v3_reference_patterns.md
+   (진행 막대·현재 섹션 표시·대조 기준 칩·요금 환산·계산 근거·
+    상담 후 진행 3단·표 hover·숫자 정렬)
+   ========================================================= */
+
+/* ---------- 읽기 진행 막대 ---------- */
+.readbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:80;pointer-events:none;background:transparent}
+.readbar i{display:block;width:0;height:100%;background:linear-gradient(90deg,#7FD3B9 0%,#0B6B5B 55%,#14304A 100%)}
+@media (prefers-reduced-motion:reduce){.readbar i{transition:none}}
+
+/* ---------- 현재 섹션 표시 ---------- */
+.nav a[aria-current="true"]{color:var(--brand);border-bottom-color:var(--brand)}
+.jump a[aria-current="true"]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+
+/* ---------- 대조 기준 칩 ---------- */
+.evidence{
+  display:grid;grid-template-columns:104px 1fr;gap:4px 18px;align-items:start;
+  margin-top:20px;padding:16px 20px;background:#FCFCFD;
+  border:1px solid var(--line);border-radius:10px;
+}
+.evidence-h{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.05em;padding-top:5px}
+.evidence ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.evidence li{
+  font-size:12.5px;line-height:1.5;color:var(--ink-2);
+  background:#fff;border:1px solid var(--line-2);border-radius:999px;padding:4px 11px;
+}
+.evidence-note{grid-column:2;margin-top:6px;font-size:12px;line-height:1.7;color:var(--muted)}
+
+/* ---------- 요금: 하루 환산·연간 결제 ---------- */
+.pcard-sub{margin-top:9px;font-size:12.5px;line-height:1.65;color:var(--muted);font-variant-numeric:tabular-nums}
+.vat-include{
+  margin-top:8px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;
+  font-size:12.5px;line-height:1.7;color:var(--ink-3);text-align:center;
+}
+.vat-include b{font-weight:700;color:var(--ink)}
+.vat-include .vsep{margin:0 8px;color:var(--line-2)}
+
+/* ---------- 요금 계산 근거(접이식) ---------- */
+.calc{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.calc summary{
+  position:relative;cursor:pointer;list-style:none;padding:14px 44px 14px 18px;
+  font-size:13.5px;font-weight:600;color:var(--brand);line-height:1.5;
+}
+.calc summary::-webkit-details-marker{display:none}
+.calc summary::after{
+  content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);
+  font-size:16px;font-weight:600;color:var(--muted);line-height:1;
+}
+.calc[open] summary::after{content:"–"}
+.calc summary:hover{background:var(--brand-soft)}
+.calc-body{padding:2px 18px 18px;border-top:1px solid var(--line)}
+.calc-tbl{width:100%;table-layout:fixed;margin-top:12px;font-size:13px;border:1px solid var(--line)}
+.calc-tbl th,.calc-tbl td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);line-height:1.6}
+.calc-tbl thead th{background:var(--bg-soft);font-size:11.5px;font-weight:600;color:var(--ink-3)}
+.calc-tbl tbody th{font-weight:500;color:var(--ink-3);background:#fff}
+.calc-tbl thead th:last-child,.calc-tbl tbody td{text-align:right}
+.calc-tbl tbody td{padding-right:18px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;width:38%}
+.calc-tbl tbody tr:last-child th,.calc-tbl tbody tr:last-child td{border-bottom:0}
+.calc-body p{margin-top:10px;font-size:12px;line-height:1.75;color:var(--muted)}
+
+/* ---------- 상담: 보내신 뒤 진행 3단 ---------- */
+.nextsteps{
+  list-style:none;counter-reset:ns;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  margin:0 0 18px;
+}
+.nextsteps li{
+  position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;
+  padding:16px 16px 15px 44px;
+}
+.nextsteps li::before{
+  counter-increment:ns;content:counter(ns);
+  position:absolute;left:16px;top:16px;width:20px;height:20px;border-radius:50%;
+  background:var(--brand-soft);color:var(--brand);font-size:11.5px;font-weight:700;
+  display:grid;place-items:center;font-variant-numeric:tabular-nums;
+}
+.nextsteps b{display:block;font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.5}
+.nextsteps span{display:block;margin-top:4px;font-size:12.5px;line-height:1.7;color:var(--muted)}
+
+/* ---------- 표 읽기 디테일 ---------- */
+.tbl tbody tr:hover td,.tbl tbody tr:hover th{background:#FBFCFE}
+.tbl-compare tbody tr:hover td.col-ours,.tbl-vs tbody tr:hover td.col-ours{background:#E9F1F9}
+.tbl-compare tbody tr:hover th,.tbl-vs tbody tr:hover th{background:#F6F8FA}
+
+/* ---------- 숫자·문단 타이포 ---------- */
+body{font-optical-sizing:auto}
+p{text-wrap:pretty}
+::selection{background:#DCE9F5;color:var(--ink)}
+.pcard-price b,.proof-v,.bm-item b,.stat b{font-variant-numeric:tabular-nums}
+.btn.done::before{content:"✓";margin-right:5px;font-weight:700}
+
+/* ---------- 모바일 하단 전환: 상담·푸터에서 물러나기 ---------- */
+.mcta{transition:transform .22s ease,opacity .22s ease}
+.mcta.is-off{transform:translateY(130%);opacity:0;pointer-events:none}
+
+@media (max-width:1020px){
+  .evidence{grid-template-columns:1fr;gap:2px}
+  .evidence-note{grid-column:1}
+}
+@media (max-width:760px){
+  .evidence{padding:14px 16px;margin-top:16px;border-radius:8px}
+  .evidence li{font-size:12px;padding:3px 10px}
+  .nextsteps{grid-template-columns:1fr;gap:8px}
+  .nextsteps li{padding:13px 14px 13px 40px}
+  .vat-include{text-align:left;padding:10px 12px}
+  .calc-tbl tbody td{width:120px}
+  .calc summary{padding:13px 40px 13px 15px;font-size:13px}
+  .calc-body{padding:2px 14px 15px}
+}
