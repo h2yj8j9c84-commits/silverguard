@@ -89,11 +89,31 @@
 
   function readAnswers() {
     var out = {};
+    var missing = [];
     Object.keys(QUESTIONS).forEach(function (key) {
       var el = form.querySelector('input[name="' + key + '"]:checked');
-      out[key] = el ? el.value : Object.keys(QUESTIONS[key].opts)[0];
+      out[key] = el ? el.value : null;
+      if (!el) missing.push(key);
     });
-    return out;
+    return { answers: out, missing: missing };
+  }
+
+  function answeredCount() {
+    var n = 0;
+    Object.keys(QUESTIONS).forEach(function (key) {
+      if (form.querySelector('input[name="' + key + '"]:checked')) n++;
+    });
+    return n;
+  }
+
+  function updateProgress() {
+    var n = answeredCount();
+    var total = Object.keys(QUESTIONS).length;
+    var fill = $("prog-fill");
+    var txt = $("prog-txt");
+    if (fill) fill.style.width = Math.round(n / total * 100) + "%";
+    if (txt) txt.textContent = n + " / " + total + " 항목 선택" + (n === total ? " · 결과를 보실 수 있습니다" : "");
+    return { n: n, total: total };
   }
 
   function computeRisk(answers) {
@@ -159,11 +179,21 @@
     levelEl.className = "level " + lv.cls;
     $("score-desc").textContent = lv.desc;
     $("gauge-fill").style.left = Math.min(97, Math.max(3, r.score)) + "%";
+    var gaugeEl = $("gauge");
+    if (gaugeEl) gaugeEl.setAttribute("aria-label", "위험 점수 " + r.score + "점(100점 만점), " + lv.name + " 단계");
 
     $("re-inst").textContent = name || "기관명 미입력";
     $("re-date").textContent = today;
     $("ph-name").textContent = name || "—";
     $("ph-date").textContent = today;
+
+    // 진단에서 고른 기관 유형을 기록지의 급여 칸에도 맞춰 둔다(따로 바꾸실 수도 있다).
+    var BENEFIT_BY_TYPE = { nh: "시설급여(요양원)", gh: "공동생활가정", dc: "주야간보호", hv: "방문요양" };
+    var benefitSel = $("benefit");
+    if (benefitSel && answers.q1 && BENEFIT_BY_TYPE[answers.q1]) {
+      benefitSel.value = BENEFIT_BY_TYPE[answers.q1];
+      $("doc-benefit").textContent = benefitSel.value;
+    }
 
     var list = $("risk-list");
     list.innerHTML = "";
@@ -200,24 +230,99 @@
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      renderResult(readAnswers());
+      var read = readAnswers();
+      var errEl = $("form-err");
+      if (read.missing.length) {
+        // 미리 고른 값이 없다. 빈 항목을 그대로 두고 결과를 내면 기관과 다른 결과가 나온다.
+        var q = QUESTIONS[read.missing[0]];
+        if (errEl) {
+          errEl.hidden = false;
+          errEl.textContent = "아직 고르지 않으신 항목이 " + read.missing.length + "개 있습니다. " +
+            read.missing.map(function (k) { return QUESTIONS[k].label; }).join(", ") +
+            "을(를) 골라 주시면 결과를 계산해 드립니다.";
+        }
+        var first = form.querySelector('input[name="' + read.missing[0] + '"]');
+        if (first) {
+          var fs = first.closest("fieldset");
+          if (fs) fs.scrollIntoView({ behavior: "smooth", block: "center" });
+          first.focus({ preventScroll: true });
+        }
+        return;
+      }
+      if (errEl) errEl.hidden = true;
+      renderResult(read.answers);
     });
     form.addEventListener("change", function () {
-      if (!panelResult.hidden) renderResult(readAnswers());
+      updateProgress();
+      var read = readAnswers();
+      if (!panelResult.hidden) {
+        if (!read.missing.length) renderResult(read.answers);
+        else { panelResult.hidden = true; panelEmpty.hidden = false; }
+      }
     });
     var instEl = $("inst-name");
     if (instEl) {
       instEl.addEventListener("input", function () {
-        if (!panelResult.hidden) renderResult(readAnswers());
+        var read = readAnswers();
+        if (!panelResult.hidden && !read.missing.length) renderResult(read.answers);
         else { $("re-inst").textContent = instName() || "기관명 미입력"; $("ph-name").textContent = instName() || "—"; }
       });
     }
     var dEl = $("diag-date");
     if (dEl) dEl.textContent = dateKo(new Date());
+    updateProgress();
   }
 
   var printBtn = $("print-btn");
   if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
+
+  /* 결과 링크: 답을 주소에 담아 직원·회계사에게 보낼 수 있게 한다.
+     기관명은 링크에 넣지 않는다(개인·기관 식별 정보가 주소에 남지 않도록). */
+  function answerCode(answers) {
+    return Object.keys(QUESTIONS).map(function (k) { return answers[k]; }).join(".");
+  }
+
+  function resultLink(answers) {
+    return location.origin + location.pathname + "?q=" + answerCode(answers) + "#diagnose";
+  }
+
+  var shareBtn = $("share-btn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", function () {
+      var read = readAnswers();
+      if (read.missing.length) return;
+      var link = resultLink(read.answers);
+      var done = function () {
+        shareBtn.textContent = "링크 복사됨";
+        shareBtn.classList.add("done");
+        setTimeout(function () { shareBtn.textContent = "결과 링크 복사"; shareBtn.classList.remove("done"); }, 1900);
+      };
+      history.replaceState(null, "", "?q=" + answerCode(read.answers) + location.hash);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(done, function () { fallbackCopy(link, done); });
+      } else {
+        fallbackCopy(link, done);
+      }
+    });
+  }
+
+  // 주소에 담긴 답이 있으면 그대로 복원해 결과를 보여 준다.
+  (function restoreFromLink() {
+    var m = location.search.match(/[?&]q=([^&]+)/);
+    if (!m) return;
+    var codes = decodeURIComponent(m[1]).split(".");
+    var keys = Object.keys(QUESTIONS);
+    if (codes.length !== keys.length) return;
+    var ok = true;
+    keys.forEach(function (k, i) {
+      var el = form && form.querySelector('input[name="' + k + '"][value="' + codes[i] + '"]');
+      if (!el) { ok = false; return; }
+      el.checked = true;
+    });
+    if (!ok) return;
+    updateProgress();
+    renderResult(readAnswers().answers);
+  })();
 
   /* =========================================================
      2. 메모 → 기록 변환
@@ -344,6 +449,7 @@
 
   var memoEl = $("memo");
   var honorificEl = $("honorific");
+  var benefitEl = $("benefit");
   var memoLenEl = $("memo-len");
   var recordDoc = $("panel-record");
   var familyDoc = $("panel-family");
@@ -470,9 +576,11 @@
   function generate() {
     var text = (memoEl.value || "").trim();
     var honor = honorificEl.value;
+    var benefit = benefitEl ? benefitEl.value : "방문요양";
     var hits = analyze(text);
 
     $("doc-name").textContent = honor;
+    $("doc-benefit").textContent = benefit;
     $("doc-date").textContent = dateKo(new Date()).replace(/\.$/, "");
 
     if (!text) {
@@ -524,29 +632,37 @@
     });
   });
 
-  // 탭
-  var tabButtons = document.querySelectorAll(".tab");
+  // 탭 — 마우스·키보드(←→, Home·End) 모두 지원. 활성 탭만 Tab 키로 들어간다.
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab"));
   function activePanel() {
     var on = document.querySelector(".tab.is-on");
     return on ? on.getAttribute("data-panel") : "panel-record";
   }
-  tabButtons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      tabButtons.forEach(function (b) {
-        b.classList.remove("is-on");
-        b.setAttribute("aria-selected", "false");
-      });
-      btn.classList.add("is-on");
-      btn.setAttribute("aria-selected", "true");
-      var isFamily = btn.getAttribute("data-panel") === "panel-family";
-      ["panel-record", "panel-family"].forEach(function (id) {
-        var p = $(id);
-        if (p) p.hidden = p.id !== btn.getAttribute("data-panel");
-      });
-      $("doc-title").firstChild.nodeValue = isFamily ? "보호자 알림장 " : "장기요양급여 제공기록지 ";
-      $("doc-title-sub").textContent = isFamily ? "문자·앱 발송용" : "특이사항";
-      $("doc-no").textContent = isFamily ? "기관 양식에 맞게 수정" : "별지 제12호서식 구성 참고";
-      $("doc-fields").hidden = isFamily;
+  function activateTab(btn, focus) {
+    tabButtons.forEach(function (b) {
+      var on = b === btn;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.setAttribute("tabindex", on ? "0" : "-1");
+      var pnl = $(b.getAttribute("data-panel"));
+      if (pnl) pnl.hidden = !on;
+    });
+    var isFamily = btn.getAttribute("data-panel") === "panel-family";
+    $("doc-title").firstChild.nodeValue = isFamily ? "보호자 알림장 " : "장기요양급여 제공기록지 ";
+    $("doc-title-sub").textContent = isFamily ? "문자·앱 발송용" : "특이사항";
+    $("doc-no").textContent = isFamily ? "기관 양식에 맞게 수정" : "별지 제12호서식 구성 참고";
+    $("doc-fields").hidden = isFamily;
+    if (focus) btn.focus();
+  }
+  tabButtons.forEach(function (btn, i) {
+    btn.addEventListener("click", function () { activateTab(btn, false); });
+    btn.addEventListener("keydown", function (e) {
+      var next = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") next = tabButtons[(i + 1) % tabButtons.length];
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = tabButtons[(i - 1 + tabButtons.length) % tabButtons.length];
+      else if (e.key === "Home") next = tabButtons[0];
+      else if (e.key === "End") next = tabButtons[tabButtons.length - 1];
+      if (next) { e.preventDefault(); activateTab(next, true); }
     });
   });
 
@@ -593,4 +709,76 @@
   $("ph-date").textContent = dateKo(t);
 
   window.SilverGuard = { computeRisk: computeRisk, analyze: analyze, buildRecord: buildRecord, buildFamily: buildFamily };
+
+  /* =========================================================
+     3. 상담 요청서 — 서버 없이 화면에서만 만든다
+     ========================================================= */
+  var cForm = $("contact-form");
+  var cOut = $("contact-out");
+  var cText = $("contact-text");
+  var cCopy = $("contact-copy");
+  var cPrint = $("contact-print");
+
+  function buildRequest() {
+    var val = function (id) { var el = $(id); return el ? (el.value || "").trim() : ""; };
+    var name = val("c-name");
+    var lines = [
+      "[실버가드 상담 요청서]",
+      "",
+      "기관명: " + (name || "(미입력)"),
+      "기관 유형: " + val("c-type"),
+      "규모: " + val("c-size"),
+      "문의 종류: " + val("c-kind"),
+      "연락 방법: " + val("c-way"),
+      "연락처: " + (val("c-contact") || "(미입력)"),
+      "연락 편한 시간: " + val("c-time")
+    ];
+    var note = val("c-note");
+    if (note) lines.push("궁금하신 점: " + note);
+    lines.push("", "작성일: " + dateKo(new Date()).replace(/\.$/, ""));
+    lines.push("", "— 이 요청서는 실버가드 시제품 페이지에서 화면 안에서만 만들어졌습니다. 저절로 전송되지 않았습니다.");
+    return lines.join("\n");
+  }
+
+  if (cForm) {
+    cForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = buildRequest();
+      cText.textContent = text;
+      cOut.hidden = false;
+      cOut.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (cCopy) { cCopy.textContent = "복사"; cCopy.classList.remove("done"); }
+      window.SilverGuard.lastRequest = text;
+    });
+  }
+
+  if (cCopy) {
+    cCopy.addEventListener("click", function () {
+      var text = cText ? cText.textContent : "";
+      if (!text) return;
+      var done = function () {
+        cCopy.textContent = "복사됨";
+        cCopy.classList.add("done");
+        setTimeout(function () { cCopy.textContent = "복사"; cCopy.classList.remove("done"); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  }
+
+  if (cPrint) {
+    cPrint.addEventListener("click", function () {
+      var area = $("print-contact");
+      if (!area) { window.print(); return; }
+      area.textContent = cText ? cText.textContent : "";
+      document.body.classList.add("printing-contact");
+      var clear = function () { document.body.classList.remove("printing-contact"); };
+      window.addEventListener("afterprint", clear, { once: true });
+      window.print();
+      setTimeout(clear, 1200);
+    });
+  }
 })();
