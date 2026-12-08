@@ -67,7 +67,7 @@
 
 ```bash
 python3 verify.py             # 180/180 통과
-python3 tools/live_verify.py  # 배포 후 라이브 60/60 통과(GitHub Pages·사용자 도메인 두 곳)
+python3 tools/live_verify.py  # 배포 후 라이브 66/66 통과(GitHub Pages·사용자 도메인 두 곳)
 # 데스크톱 1440·1280 · 태블릿 768 · 모바일 390·375·320
 ```
 
