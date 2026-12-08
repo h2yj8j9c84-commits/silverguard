@@ -2,6 +2,40 @@
    기준: 국내 상용 B2B/요양행정 실무 화면. 흰 바탕 · 1px 헤어라인 · 작은 모서리 · 조밀한 표.
    색: 딥네이비(주 동작) + 차분한 틸(링크·확인) + 경고·지적의 최소 색만 사용. */
 
+/* =====================================================================
+   글꼴: 마루부리(MaruBuri)
+   네이버 한글 마루부리 웹폰트(hangeul.pstatic.net)를 쓴다. 공식 CSS는 굵기마다
+   패밀리 이름이 따로 붙어 있어(MaruBuriSemiBold 등) font-weight로 굵기를 고를 수
+   없으므로, 같은 공식 파일을 하나의 패밀리 'MaruBuri'에 굵기별로 묶어 다시 선언한다.
+   이렇게 해야 font-weight:700이 인조 볼드가 아니라 실제 Bold 파일로 렌더된다.
+   (마루부리에 없는 500은 브라우저가 400 Regular로 잡는다 — 두께는 아래
+    -webkit-text-stroke 보정으로 맞춘다.) */
+@font-face{
+  font-family:"MaruBuri";font-style:normal;font-weight:400;font-display:swap;
+  src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2) format("woff2"),
+      url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff) format("woff");
+}
+@font-face{
+  font-family:"MaruBuri";font-style:normal;font-weight:600;font-display:swap;
+  src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2) format("woff2"),
+      url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff) format("woff");
+}
+@font-face{
+  font-family:"MaruBuri";font-style:normal;font-weight:700;font-display:swap;
+  src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2) format("woff2"),
+      url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff) format("woff");
+}
+@font-face{
+  font-family:"MaruBuri";font-style:normal;font-weight:300;font-display:swap;
+  src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Light.woff2) format("woff2"),
+      url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Light.woff) format("woff");
+}
+@font-face{
+  font-family:"MaruBuri";font-style:normal;font-weight:200;font-display:swap;
+  src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-ExtraLight.woff2) format("woff2"),
+      url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-ExtraLight.woff) format("woff");
+}
+
 :root{
   --bg:#FFFFFF;
   --bg-soft:#F7F8FA;
@@ -27,7 +61,7 @@
   --r-md:8px;
   --r-lg:12px;
   --max:1140px;
-  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --sans:"MaruBuri","Nanum Myeongjo","AppleMyungjo","Noto Serif KR",serif;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -39,6 +73,14 @@ body{
   word-break:keep-all;overflow-wrap:break-word;
 }
 img,svg{max-width:100%}
+/* 두께 10% 상향: 마루부리는 같은 크기에서 고딕보다 획이 가늘게 읽힌다. 굵기를 한 단계
+   올리면(SemiBold) 본문이 과해지므로, 글자 크기에 비례하는 미세 외곽선(.012em ≈ 16px에서
+   0.19px)으로 약 10% 묵직하게 맞춘다. 글자 폭·자간·줄바꿈은 그대로라 배치는 변하지 않고,
+   자간이 벌어지거나 인조 볼드처럼 뭉개지지 않는다. 아이콘(SVG)에는 적용하지 않는다. */
+body,body *{-webkit-text-stroke:.012em currentColor}
+svg,svg *{-webkit-text-stroke:0}
+/* 인조 볼드·기울임 금지: 마루부리에 없는 굵기를 요구해도 브라우저가 합성하지 않게 한다. */
+body{font-synthesis:none}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,h4,h5{margin:0;line-height:1.38;letter-spacing:-.025em;font-weight:700;color:var(--ink)}
 p{margin:0}
@@ -522,6 +564,8 @@ th.col-pro{background:#EAF1F7!important}
   .tbl-compare tbody td::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:3px}
   .tbl-compare tbody td.col-ours{margin-top:10px;padding:10px 14px;background:#EFF5FB}
   .cmp-note{font-size:12.5px}
+  /* 마루부리로 바꾸면서 규칙 표의 머리글이 2px 넘쳤다. 좁은 화면에서는 머리글도 줄바꿈을 허용한다. */
+  .tbl-rules thead th,.tbl-rules tbody th{white-space:normal}
 .cost{grid-template-columns:1fr 1fr;margin-top:12px}
   .cost-cell{padding:10px 12px}
   .cost-v{font-size:16px}
@@ -600,7 +644,7 @@ th.col-pro{background:#EAF1F7!important}
 .hero{padding:64px 0 0}
 .hero-grid{grid-template-columns:1fr 468px;gap:52px;align-items:start}
 .kicker{font-size:12px;padding:5px 10px;border-radius:4px}
-.hero h1{margin-top:20px;font-size:clamp(27px,2.75vw,34px);line-height:1.5;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+.hero h1{margin-top:20px;font-size:clamp(26px,2.4vw,30px);line-height:1.5;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
 .lead{margin-top:22px;font-size:16.5px;line-height:1.88;color:var(--ink-3);max-width:534px}
 .hero-act{margin-top:30px;gap:10px}
 .hero-meta{margin-top:18px;gap:0 18px;font-size:12.5px;color:var(--muted)}
@@ -764,7 +808,7 @@ th.col-pro{background:#EAF1F7!important}
 @media (max-width:760px){
   body{font-size:15.5px;line-height:1.75;padding-bottom:76px}
   .hero{padding-top:38px}
-  .hero h1{font-size:26px;line-height:1.46;letter-spacing:-.03em}
+  .hero h1{font-size:clamp(21px,6.15vw,25px);line-height:1.46;letter-spacing:-.03em}
   .lead{font-size:15.5px;line-height:1.85}
   .hero-act .btn{width:100%}
   .hero-act{flex-direction:column}
