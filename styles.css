@@ -513,6 +513,11 @@ th.col-pro{background:#EAF1F7!important}
 
 /* ---------- 도입 문의(상담 요청서) ---------- */
 .link-line{color:var(--brand);border-bottom:1px solid currentColor}
+.cmail{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 16px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:10px;padding:13px 18px}
+.cmail-h{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.03em}
+.cmail-addr{display:inline-block;margin-top:3px;font-size:15px;font-weight:700;color:var(--brand);letter-spacing:-.01em;border-bottom:1px solid transparent}
+.cmail-addr:hover{border-bottom-color:currentColor}
+.cmail-act{display:flex;gap:6px;flex-wrap:wrap}
 .cform{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px 26px 22px}
 .cform-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
 .cfield label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:6px}
@@ -525,7 +530,7 @@ th.col-pro{background:#EAF1F7!important}
 .cout{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px}
 .cout-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .cout-h{font-size:14.5px;font-weight:700;color:var(--ink)}
-.cout-act{display:flex;gap:6px}
+.cout-act{display:flex;gap:6px;flex-wrap:wrap}
 .cout-text{margin:14px 0 0;white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.85;color:var(--ink-2);background:var(--bg-soft);border:1px dashed var(--line-2);border-radius:8px;padding:16px 18px;overflow-x:auto}
 .cout-note{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.65}
 .print-contact{display:none}
@@ -573,6 +578,8 @@ th.col-pro{background:#EAF1F7!important}
 .foot-brand .brand-mark{width:22px;height:22px}
 .foot-brand strong{font-size:13.5px;letter-spacing:-.01em}
 .foot-brand p{font-size:11px;color:#7E97A8;margin-top:2px}
+.foot-mail{display:inline-block;margin-top:5px;font-size:11px;color:#8AA3B5;border-bottom:1px solid rgba(255,255,255,.22)}
+.foot-mail:hover{color:#fff}
 .foot-cols{display:flex;gap:36px}
 .foot-cols div{display:flex;flex-direction:column;gap:5px}
 .fc-h{margin:0 0 2px;font-size:10.5px;font-weight:600;color:#5F7789;letter-spacing:.04em}
@@ -788,6 +795,7 @@ th.col-pro{background:#EAF1F7!important}
   .cform-foot{gap:12px}
   .cform-foot .btn{width:100%}
   .cout{padding:16px}
+  .cmail{padding:12px 14px}
 }
 
 /* 상담 요청서만 인쇄 */

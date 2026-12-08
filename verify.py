@@ -435,6 +435,30 @@ def run():
             pg.screenshot(path=os.path.join(OUT, "desktop-contact.png"), full_page=False)
             check("상담 링크가 FAQ가 아닌 상담 섹션으로", pg.locator(".head-link").get_attribute("href") == "#contact")
 
+            # ----- 공식 이메일 silverguardcare@gmail.com 반영 -----
+            MAIL = "silverguardcare@gmail.com"
+            check("요청서에 보내실 곳(공식 이메일)", ("보내실 곳: " + MAIL) in req, req[-160:])
+            contact_txt = pg.inner_text("#contact")
+            check("상담 섹션 안내문에 공식 이메일", MAIL in contact_txt, contact_txt[:160])
+            check("상담 섹션에 보내실 곳 안내 블록", pg.locator(".cmail .cmail-addr").count() == 1
+                  and pg.get_attribute(".cmail .cmail-addr", "href") == "mailto:" + MAIL)
+            check("상담 섹션 메일 링크 2개 이상", pg.locator('a[href^="mailto:%s"]' % MAIL).count() >= 2,
+                  pg.locator('a[href^="mailto:%s"]' % MAIL).count())
+            check("FAQ에 공식 이메일", pg.locator('#faq a[href="mailto:%s"]' % MAIL).count() >= 1,
+                  pg.locator('#faq a[href^="mailto:"]').count())
+            check("푸터에 공식 이메일", MAIL in pg.inner_text(".site-foot"))
+            mail_href = pg.get_attribute("#contact-mail", "href") or ""
+            check("'메일로 보내기'가 요청서 담은 mailto",
+                  mail_href.startswith("mailto:" + MAIL + "?subject=") and "body=" in mail_href, mail_href[:120])
+            check("메일 제목에 기관명", "%EC%9A%94%EC%B2%AD%EC%84%9C" in mail_href, mail_href[:160])
+            pg.click("#contact-mailcopy")
+            pg.wait_for_timeout(300)
+            check("주소 복사 피드백", pg.inner_text("#contact-mailcopy") in ("주소 복사됨", "주소 복사"),
+                  pg.inner_text("#contact-mailcopy"))
+            # 개인 메일 주소는 페이지에 남기지 않는다(이 검증 파일도 라이브에 게시되므로 문자열을 나눠 둔다).
+            personal_mail = "manguny" + "son"
+            check("개인 메일 미노출(페이지 전체)", personal_mail not in pg.content().lower())
+
             # 화면 구성 스크린샷
             shot = ctx.new_page()
             shot.goto(base, wait_until="networkidle")

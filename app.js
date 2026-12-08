@@ -718,6 +718,18 @@
   var cText = $("contact-text");
   var cCopy = $("contact-copy");
   var cPrint = $("contact-print");
+  var cMail = $("contact-mail");
+  var cMailCopy = $("contact-mailcopy");
+  var MAIL = "silverguardcare@gmail.com";
+
+  function mailHref(name, text) {
+    var subject = "[실버가드] 상담 요청서" + (name && name !== "(미입력)" ? " — " + name : "");
+    var href = "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject);
+    var body = text ? encodeURIComponent(text) : "";
+    // 메일 앱·웹메일이 긴 주소를 잘라내지 않는 범위(인코딩 3,000자)에서만 본문을 미리 채운다.
+    if (body && body.length <= 3000) href += "&body=" + body;
+    return href;
+  }
 
   function buildRequest() {
     var val = function (id) { var el = $(id); return el ? (el.value || "").trim() : ""; };
@@ -736,19 +748,37 @@
     var note = val("c-note");
     if (note) lines.push("궁금하신 점: " + note);
     lines.push("", "작성일: " + dateKo(new Date()).replace(/\.$/, ""));
+    lines.push("보내실 곳: " + MAIL);
     lines.push("", "— 이 요청서는 실버가드 시제품 페이지에서 화면 안에서만 만들어졌습니다. 저절로 전송되지 않았습니다.");
-    return lines.join("\n");
+    return { text: lines.join("\n"), name: name };
   }
 
   if (cForm) {
     cForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      var text = buildRequest();
+      var req = buildRequest();
+      var text = req.text;
       cText.textContent = text;
+      if (cMail) cMail.setAttribute("href", mailHref(req.name, text));
       cOut.hidden = false;
       cOut.scrollIntoView({ behavior: "smooth", block: "nearest" });
       if (cCopy) { cCopy.textContent = "복사"; cCopy.classList.remove("done"); }
       window.SilverGuard.lastRequest = text;
+    });
+  }
+
+  if (cMailCopy) {
+    cMailCopy.addEventListener("click", function () {
+      var done = function () {
+        cMailCopy.textContent = "주소 복사됨";
+        cMailCopy.classList.add("done");
+        setTimeout(function () { cMailCopy.textContent = "주소 복사"; cMailCopy.classList.remove("done"); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(MAIL).then(done, function () { fallbackCopy(MAIL, done); });
+      } else {
+        fallbackCopy(MAIL, done);
+      }
     });
   }
 
