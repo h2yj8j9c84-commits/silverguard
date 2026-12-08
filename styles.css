@@ -1168,3 +1168,16 @@ p{text-wrap:pretty}
   .calc summary{padding:13px 40px 13px 15px;font-size:13px}
   .calc-body{padding:2px 14px 15px}
 }
+@media (max-width:560px){
+  .calc-tbl th,.calc-tbl td{padding:8px 10px;font-size:12.5px}
+  .calc-tbl tbody td{width:46%;white-space:normal;padding-right:10px;line-height:1.45}
+}
+/* 320~400px: 계산 근거 표는 라벨-값을 위아래로 쌓아 좁은 화면에서도 겹치지 않게 한다. */
+@media (max-width:400px){
+  .calc-tbl thead{display:none}
+  .calc-tbl,.calc-tbl tbody,.calc-tbl tr,.calc-tbl th,.calc-tbl td{display:block;width:auto}
+  .calc-tbl tr{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .calc-tbl tr:last-child{border-bottom:0}
+  .calc-tbl tbody th{border:0;padding:0;background:transparent;font-size:12px;color:var(--muted);white-space:normal;font-weight:500}
+  .calc-tbl tbody td{border:0;padding:3px 0 0;text-align:left;font-size:13.5px;white-space:normal}
+}
