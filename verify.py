@@ -80,17 +80,17 @@ def run():
             pg.screenshot(path=os.path.join(OUT, "desktop-full.png"), full_page=True)
             pg.screenshot(path=os.path.join(OUT, "desktop-hero.png"), full_page=False)
             check("title", "실버가드" in pg.title(), pg.title())
-            h1 = pg.locator("h1").inner_text()
-            check("히어로 헤드라인(존중 어체·쉼표 없음)",
-                  "돌봄에 집중하실 수 있도록" in h1 and "대조해 드리겠습니다" in h1 and "집중하시고," not in h1, h1)
 
-            # ---------- 글꼴: 마루부리 전체 통일 ----------
+            # ---------- 글꼴: 본문 Pretendard Variable / 제목 MaruBuri ----------
             font_info = pg.evaluate("""async () => {
               await document.fonts.ready;
+              try { await document.fonts.load('400 16px MaruBuri'); } catch (e) {}
               const clean = s => s.replace(/["']/g, '');
               const faces = [];
               document.fonts.forEach(f => { if (clean(f.family) === 'MaruBuri') faces.push(f.weight + ':' + f.status); });
               const cs = el => getComputedStyle(document.querySelector(el));
+              const px = el => parseFloat(cs(el).fontSize);
+              const strokeOf = el => parseFloat(cs(el).webkitTextStrokeWidth || '0') || 0;
               return {
                 bodyFam: cs('body').fontFamily,
                 faces: faces,
@@ -106,33 +106,75 @@ def run():
                   mcta: cs('#mcta .btn').fontWeight
                 },
                 fams: {
-                  h1: cs('h1').fontFamily, body: cs('body').fontFamily,
+                  h1: cs('h1').fontFamily, h2: cs('h2').fontFamily, h3: cs('h3').fontFamily,
+                  body: cs('body').fontFamily,
                   lead: cs('.lead').fontFamily, btn: cs('.btn').fontFamily,
                   td: cs('.tbl td').fontFamily, th: cs('.tbl tbody th').fontFamily,
                   input: cs('#inst-name').fontFamily, mcta: cs('#mcta .btn').fontFamily,
                   nav: cs('.nav').fontFamily, doc: cs('.doc').fontFamily,
                   select: cs('#honorific').fontFamily
                 },
-                stroke: cs('body').webkitTextStrokeWidth,
-                ready400: document.fonts.check('16px MaruBuri'),
-                ready700: document.fonts.check('700 16px MaruBuri')
+                stroke: {
+                  body: strokeOf('body'),
+                  p: strokeOf('.lead'),
+                  btn: strokeOf('.btn'),
+                  td: strokeOf('.tbl td'),
+                  h1: strokeOf('h1'),
+                  h2: strokeOf('h2'),
+                  h3: strokeOf('h3')
+                },
+                size: { h1: px('h1'), h2: px('h2'), h3: px('h3'), body: px('body') },
+                readyMaru: document.fonts.check('16px MaruBuri') && document.fonts.check('700 16px MaruBuri'),
+                readyPre: document.fonts.check('16px "Pretendard Variable"') || document.fonts.check('16px Pretendard')
               };
             }""")
-            check("본문 글꼴이 마루부리", "MaruBuri" in font_info["bodyFam"], font_info["bodyFam"])
-            check("Pretendard 로드 제거",
-                  not any("pretendard" in l.lower() for l in font_info["links"]), font_info["links"])
-            check("마루부리 공식 CSS 로드",
+            check("본문 글꼴이 Pretendard Variable", "Pretendard" in font_info["bodyFam"], font_info["bodyFam"])
+            check("Pretendard 스타일시트 로드",
+                  any("pretendard" in l.lower() for l in font_info["links"]), font_info["links"])
+            check("마루부리 공식 CSS도 함께 로드",
                   any("maru-buri" in l.lower() for l in font_info["links"]), font_info["links"])
             check("마루부리 400/600/700 실제 로드",
                   all(w in font_info["faces"] for w in ("400:loaded", "600:loaded", "700:loaded")), font_info["faces"])
-            check("마루부리 400 렌더 가능", font_info["ready400"] and font_info["ready700"], font_info["ready400"])
-            not_maru = [k for k, v in font_info["fams"].items() if "MaruBuri" not in v]
-            check("제목·본문·버튼·표·입력창·모바일 바 모두 마루부리", not not_maru, not_maru)
+            check("두 글꼴 모두 렌더 가능", font_info["readyMaru"] and font_info["readyPre"],
+                  (font_info["readyMaru"], font_info["readyPre"]))
+            not_maru = [k for k in ("h1", "h2", "h3") if "MaruBuri" not in font_info["fams"][k]]
+            check("제목(h1·h2·h3)은 마루부리", not not_maru, not_maru)
+            not_pre = [k for k, v in font_info["fams"].items()
+                       if k not in ("h1", "h2", "h3") and "Pretendard" not in v]
+            check("본문·표·버튼·입력창·내비는 Pretendard Variable", not not_pre, not_pre)
             check("인조 볼드 없음(본문 400·제목 700)",
-                  font_info["weights"]["body"] == "400" and font_info["weights"]["h1"] == "700"
-                  and "600" not in (font_info["weights"]["body"],), font_info["weights"])
-            stroke_px = float(font_info["stroke"].replace("px", ""))
-            check("두께 10% 보정(본문 0.19px 내외)", 0.15 <= stroke_px <= 0.25, font_info["stroke"])
+                  font_info["weights"]["body"] == "400" and font_info["weights"]["h1"] == "700", font_info["weights"])
+            body_stroke = max(font_info["stroke"][k] for k in ("body", "p", "btn", "td"))
+            check("본문 Pretendard 스트로크 제거(원래 굵기)", body_stroke == 0, font_info["stroke"])
+            # 제목 두께 보정은 .012em 그대로 유지(더 굵게도 얇게도 아님)
+            h_strokes = [(font_info["stroke"][k], font_info["size"][k]) for k in ("h1", "h2", "h3")]
+            check("제목 두께 보정 0.012em 유지",
+                  all(abs(s - 0.012 * fs) <= 0.02 for s, fs in h_strokes if fs),
+                  [(round(s, 2), fs) for s, fs in h_strokes])
+
+            # ---------- 히어로 H1 문구·둘째 줄 한 줄 유지 ----------
+            h1 = pg.locator("h1").inner_text()
+            check("히어로 헤드라인(존중 어체·쉼표 없음)",
+                  "돌봄에 집중하실 수 있도록" in h1 and "집중하시고," not in h1, h1)
+            check("히어로 둘째 줄 '지켜드리겠습니다'로 표기",
+                  "지켜드리겠습니다" in h1 and "대조해" not in h1 and "지켜 드리" not in h1, h1)
+            nowrap = pg.evaluate("""() => {
+              const sp = document.querySelector('.hero h1 .hero-nowrap');
+              if (!sp) return null;
+              const cs = getComputedStyle(sp);
+              const r = sp.getBoundingClientRect();
+              const rh = parseFloat(getComputedStyle(sp.parentElement).lineHeight);
+              const box = sp.parentElement.getBoundingClientRect();
+              return {ws: cs.whiteSpace, w: Math.round(r.width), h: Math.round(r.height),
+                      lh: rh, boxW: Math.round(box.width), text: sp.textContent};
+            }""")
+            check("히어로 둘째 줄 span 존재", bool(nowrap), nowrap)
+            if nowrap:
+                check("데스크톱 둘째 줄 nowrap", nowrap["ws"] == "nowrap", nowrap["ws"])
+                check("데스크톱 둘째 줄 1줄 유지", nowrap["h"] <= nowrap["lh"] * 1.15
+                      and nowrap["w"] <= nowrap["boxW"] + 1,
+                      "높이 %s / 줄높이 %s / 폭 %s / 칸 %s" % (nowrap["h"], nowrap["lh"], nowrap["w"], nowrap["boxW"]))
+
             check("히어로 부제", "급여제공기록지" in pg.inner_text(".lead"))
             check("점검 항목 표 3행", pg.locator(".tbl-problem tbody tr").count() == 3)
             check("기존 프로그램 비교 6행", pg.locator(".tbl-compare tbody tr").count() == 6)
@@ -273,6 +315,18 @@ def run():
             check("모바일 HTTP 200", r2 and r2.status == 200)
             ov = mp.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             check("모바일 가로 넘침 없음", ov <= 1, ov)
+            m_nowrap = mp.evaluate("""() => {
+              const sp = document.querySelector('.hero h1 .hero-nowrap');
+              if (!sp) return null;
+              const cs = getComputedStyle(sp);
+              const r = sp.getBoundingClientRect();
+              return {ws: cs.whiteSpace, h: Math.round(r.height),
+                      lh: parseFloat(getComputedStyle(sp.parentElement).lineHeight)};
+            }""")
+            check("모바일 둘째 줄은 자연 줄바꿈(nowrap 해제)",
+                  bool(m_nowrap) and m_nowrap["ws"] != "nowrap", m_nowrap)
+            check("모바일 둘째 줄 여러 줄로 흐름",
+                  bool(m_nowrap) and m_nowrap["h"] <= m_nowrap["lh"] * 2.6, m_nowrap)
             check("모바일 하단 전환 노출", mp.locator("#mcta").is_visible())
             mp.screenshot(path=os.path.join(OUT, "mobile-hero.png"), full_page=False)
 

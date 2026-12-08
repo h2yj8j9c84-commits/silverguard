@@ -3,11 +3,12 @@
    색: 딥네이비(주 동작) + 차분한 틸(링크·확인) + 경고·지적의 최소 색만 사용. */
 
 /* =====================================================================
-   글꼴: 마루부리(MaruBuri)
-   네이버 한글 마루부리 웹폰트(hangeul.pstatic.net)를 쓴다. 공식 CSS는 굵기마다
-   패밀리 이름이 따로 붙어 있어(MaruBuriSemiBold 등) font-weight로 굵기를 고를 수
-   없으므로, 같은 공식 파일을 하나의 패밀리 'MaruBuri'에 굵기별로 묶어 다시 선언한다.
-   이렇게 해야 font-weight:700이 인조 볼드가 아니라 실제 Bold 파일로 렌더된다.
+   글꼴: 본문 Pretendard Variable / 제목 MaruBuri
+   본문·표·버튼·입력창은 Pretendard Variable(jsDelivr CDN)을 쓰고,
+   제목(h1~h5)만 네이버 한글 마루부리(hangeul.pstatic.net)를 쓴다. 공식 CSS는
+   굵기마다 패밀리 이름이 따로 붙어 있어(MaruBuriSemiBold 등) font-weight로 굵기를
+   고를 수 없으므로, 같은 공식 파일을 하나의 패밀리 'MaruBuri'에 굵기별로 묶어 다시
+   선언한다. 이렇게 해야 font-weight:700이 인조 볼드가 아니라 실제 Bold 파일로 렌더된다.
    (마루부리에 없는 500은 브라우저가 400 Regular로 잡는다 — 두께는 아래
     -webkit-text-stroke 보정으로 맞춘다.) */
 @font-face{
@@ -61,7 +62,8 @@
   --r-md:8px;
   --r-lg:12px;
   --max:1140px;
-  --sans:"MaruBuri","Nanum Myeongjo","AppleMyungjo","Noto Serif KR",serif;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --serif:"MaruBuri","Nanum Myeongjo","AppleMyungjo","Noto Serif KR",serif;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -73,14 +75,12 @@ body{
   word-break:keep-all;overflow-wrap:break-word;
 }
 img,svg{max-width:100%}
-/* 두께 10% 상향: 마루부리는 같은 크기에서 고딕보다 획이 가늘게 읽힌다. 굵기를 한 단계
-   올리면(SemiBold) 본문이 과해지므로, 글자 크기에 비례하는 미세 외곽선(.012em ≈ 16px에서
-   0.19px)으로 약 10% 묵직하게 맞춘다. 글자 폭·자간·줄바꿈은 그대로라 배치는 변하지 않고,
-   자간이 벌어지거나 인조 볼드처럼 뭉개지지 않는다. 아이콘(SVG)에는 적용하지 않는다. */
-body,body *{-webkit-text-stroke:.012em currentColor}
+/* 제목만 마루부리. 두께 보정: 마루부리는 같은 크기에서 고딕보다 획이 가늘게 읽힌다.
+   굵기를 한 단계 올리면(SemiBold) 제목이 과해지므로, 글자 크기에 비례하는 미세 외곽선
+   (.012em ≈ 30px에서 0.36px)으로 약 10% 묵직하게 맞춘다. 글자 폭·자간·줄바꿈은 그대로다.
+   본문(Pretendard Variable)에는 적용하지 않는다 — 원래 굵기 그대로 보이게 둔다. */
+h1,h2,h3,h4,h5{font-family:var(--serif);-webkit-text-stroke:.012em currentColor;font-synthesis:none}
 svg,svg *{-webkit-text-stroke:0}
-/* 인조 볼드·기울임 금지: 마루부리에 없는 굵기를 요구해도 브라우저가 합성하지 않게 한다. */
-body{font-synthesis:none}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,h4,h5{margin:0;line-height:1.38;letter-spacing:-.025em;font-weight:700;color:var(--ink)}
 p{margin:0}
@@ -144,6 +144,8 @@ table{border-collapse:collapse}
   border:1px solid #CBE3DE;background:#F4FAF8;border-radius:3px;padding:3px 8px;letter-spacing:.01em;
 }
 .hero h1{margin-top:18px;font-size:clamp(30px,3.8vw,44px);line-height:1.24;letter-spacing:-.04em}
+/* 히어로 둘째 줄은 데스크톱에서 반드시 한 줄(꺾임 없음). 모바일(760px 이하)은 자연 줄바꿈. */
+@media (min-width:761px){.hero-nowrap{white-space:nowrap}}
 .lead{margin-top:20px;font-size:16px;line-height:1.75;color:var(--ink-3);max-width:504px}
 .lead strong{color:var(--ink);font-weight:600}
 .hero-act{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}
