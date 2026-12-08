@@ -76,6 +76,21 @@ def main():
             }""")
             check("%s 헤더 브랜드 실버가드케어·SilverGuard Care" % tag,
                   brand["ko"] == "실버가드케어" and brand["en"].upper() == "SILVERGUARD CARE" and brand["lines"] == 1, brand)
+            og = pg.get_attribute('meta[property="og:title"]', "content") or ""
+            check("%s 탭 제목·og:title 실버가드케어" % tag,
+                  pg.title().startswith("실버가드케어") and og.startswith("실버가드케어"),
+                  {"title": pg.title(), "og": og})
+            fbrand = pg.evaluate("""() => {
+              const t = document.querySelector('.site-footer .logo-text');
+              const e = document.querySelector('.site-footer .logo-en');
+              const b = document.querySelector('#panel-result .print-head .ph-brand');
+              return {ko: t.textContent.trim(), en: e.textContent.trim(),
+                      lines: Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight)),
+                      print: b ? b.textContent.trim() : null};
+            }""")
+            check("%s 푸터·인쇄 머리 브랜드 실버가드케어·SilverGuard Care" % tag,
+                  fbrand["ko"] == "실버가드케어" and fbrand["en"].upper() == "SILVERGUARD CARE"
+                  and fbrand["lines"] == 1 and fbrand["print"] == "실버가드케어 SilverGuard Care", fbrand)
             check("%s 내비 7개" % tag, pg.locator(".site-nav a").count() == 7, pg.locator(".site-nav a").count())
             check("%s 히어로 2단" % tag,
                   pg.evaluate("getComputedStyle(document.querySelector('.hero-grid')).gridTemplateColumns.split(' ').length") == 2)

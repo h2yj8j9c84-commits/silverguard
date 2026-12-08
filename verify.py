@@ -167,7 +167,9 @@ def run():
 
             resp = pg.goto(base, wait_until="networkidle")
             check("HTTP 200", resp and resp.status == 200, getattr(resp, "status", None))
-            check("title", "실버가드" in pg.title(), pg.title())
+            og_title = pg.get_attribute('meta[property="og:title"]', "content") or ""
+            check("탭 제목·og:title이 실버가드케어", pg.title().startswith("실버가드케어") and og_title.startswith("실버가드케어"),
+                  {"title": pg.title(), "og": og_title})
             pg.screenshot(path=SHOT("desktop"), full_page=False)
             full_shot(browser, base, SHOT("desktop-full"))
 
@@ -233,6 +235,21 @@ def run():
                   brand["ko"] == "실버가드케어" and brand["en"].upper() == "SILVERGUARD CARE" and brand["aria"] == "실버가드케어 홈", brand)
             check("헤더 브랜드 한 줄 유지·내비와 겹치지 않음",
                   brand["koLines"] == 1 and (brand["gapToNav"] is None or brand["gapToNav"] >= 24), brand)
+            fbrand = pg.evaluate("""() => {
+              const t = document.querySelector('.site-footer .logo-text');
+              const e = document.querySelector('.site-footer .logo-en');
+              const l = t.closest('.logo');
+              const th = t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight);
+              return {ko: t.textContent.trim(), en: e.textContent.trim(),
+                      lines: Math.round(th), enLines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)),
+                      enShown: getComputedStyle(e).display !== 'none',
+                      width: Math.round(l.getBoundingClientRect().width),
+                      colWidth: Math.round(l.parentElement.getBoundingClientRect().width)};
+            }""")
+            check("푸터 브랜드 문구 실버가드케어·SilverGuard Care",
+                  fbrand["ko"] == "실버가드케어" and fbrand["en"].upper() == "SILVERGUARD CARE", fbrand)
+            check("푸터 브랜드 한 줄 유지·칸 안에 들어감",
+                  fbrand["lines"] == 1 and fbrand["enLines"] == 1 and fbrand["width"] <= fbrand["colWidth"], fbrand)
             pg.evaluate("window.scrollTo(0, 600)")
             pg.wait_for_timeout(250)
             check("스크롤 시 헤더 그림자(is-scrolled)",
@@ -400,10 +417,30 @@ def run():
             cloned = pg.evaluate("document.getElementById('print-report').textContent")
             check("인쇄 훅 호출", pg.evaluate("window.__printed || 0") > before)
             check("인쇄용 리포트에 점수·취약 항목·노출액", all(k in cloned for k in ("92", "취약 항목", "노출액")), cloned[:80])
+            check("인쇄 리포트 머리 브랜드 실버가드케어·SilverGuard Care",
+                  "실버가드케어 SilverGuard Care" in cloned, cloned[:120])
             pg.evaluate("window.scrollTo(0, 0)")
             pg.emulate_media(media="print")
             pg.wait_for_timeout(250)
             check("인쇄 시 리포트만 보임", pg.locator("#print-report").is_visible() and not pg.locator(".hero").is_visible())
+            phead = pg.evaluate("""() => {
+              const t = document.querySelector('#print-report .ph-title');
+              const b = document.querySelector('#print-report .ph-brand');
+              if (!t || !b) return {found: false};
+              const head = document.querySelector('#print-report .print-head');
+              // A4 지면(210mm) - 좌우 여백(14mm×2) = 182mm = 688px 로 머리 폭을 맞춰 실제 인쇄 폭에서 잰다
+              const w = Math.round(182 * 96 / 25.4);
+              head.style.width = w + 'px';
+              const rg = document.createRange(); rg.selectNodeContents(t);
+              const tr = rg.getBoundingClientRect(), br = b.getBoundingClientRect(), hr = head.getBoundingClientRect();
+              head.style.width = '';
+              return {found: true, text: b.textContent.trim(), headWidth: w,
+                      titleRight: Math.round(tr.right - hr.left), brandLeft: Math.round(br.left - hr.left),
+                      brandRight: Math.round(br.right - hr.left)};
+            }""")
+            check("인쇄 머리 브랜드가 A4 지면 폭에서 제목과 겹치지 않음",
+                  phead.get("found") and phead["brandLeft"] >= phead["titleRight"] + 8
+                  and phead["brandRight"] <= phead["headWidth"] + 1, phead)
             pg.screenshot(path=SHOT("print"), full_page=False)
             pg.emulate_media(media="screen")
 
